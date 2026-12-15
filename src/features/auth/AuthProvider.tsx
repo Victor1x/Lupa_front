@@ -1,0 +1,52 @@
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { definirAoNaoAutorizado } from '../../lib/api'
+import { entrar as entrarNaApi } from './api'
+import { AuthContexto } from './contexto'
+import type { Sessao } from './tipos'
+
+const CHAVE = 'lupa.sessao'
+const EXPIROU = 'Sua sessão expirou. Entre de novo.'
+
+/** Sessão salva no navegador, descartada se o token já venceu. */
+const lerSessao = (): Sessao | null => {
+  try {
+    const sessao = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Sessao | null
+    return sessao && new Date(sessao.expiraEm).getTime() > Date.now() ? sessao : null
+  } catch {
+    return null
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [sessao, setSessao] = useState<Sessao | null>(lerSessao)
+  const [aviso, setAviso] = useState<string | null>(null)
+
+  const sair = useCallback((motivo?: string) => {
+    localStorage.removeItem(CHAVE)
+    setSessao(null)
+    setAviso(motivo ?? null)
+  }, [])
+
+  const entrar = useCallback(async (username: string, password: string) => {
+    const nova = await entrarNaApi(username, password)
+    localStorage.setItem(CHAVE, JSON.stringify(nova))
+    setAviso(null)
+    setSessao(nova)
+  }, [])
+
+  // Qualquer 401 numa chamada autenticada derruba a sessão.
+  useEffect(() => {
+    definirAoNaoAutorizado(() => sair(EXPIROU))
+    return () => definirAoNaoAutorizado(null)
+  }, [sair])
+
+  // O token do back vale 20 min: sai sozinho quando ele vencer.
+  useEffect(() => {
+    if (!sessao) return
+    const falta = new Date(sessao.expiraEm).getTime() - Date.now()
+    const timer = setTimeout(() => sair(EXPIROU), Math.max(0, falta))
+    return () => clearTimeout(timer)
+  }, [sessao, sair])
+
+  return <AuthContexto.Provider value={{ sessao, aviso, entrar, sair }}>{children}</AuthContexto.Provider>
+}

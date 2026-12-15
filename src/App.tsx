@@ -1,0 +1,43 @@
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { AppLayout } from './components/AppLayout'
+import { AuthProvider } from './features/auth/AuthProvider'
+import { CadastroUsuarioPage } from './features/auth/CadastroUsuarioPage'
+import { LoginPage } from './features/auth/LoginPage'
+import { RotaProtegida } from './features/auth/RotaProtegida'
+import { PreferenciasProvider } from './features/preferencias/PreferenciasProvider'
+
+// O painel (com o Recharts) só é baixado depois do login: a tela de login abre mais rápido.
+const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
+
+export function App() {
+  return (
+    <PreferenciasProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+
+            <Route element={<RotaProtegida />}>
+              <Route element={<AppLayout />}>
+                <Route
+                  index
+                  element={
+                    <Suspense fallback={<p className="centro">Carregando o painel…</p>}>
+                      <DashboardPage />
+                    </Suspense>
+                  }
+                />
+                <Route element={<RotaProtegida soAdmin />}>
+                  <Route path="usuarios/novo" element={<CadastroUsuarioPage />} />
+                </Route>
+              </Route>
+            </Route>
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </PreferenciasProvider>
+  )
+}

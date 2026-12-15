@@ -1,0 +1,50 @@
+import { Link, Outlet } from 'react-router'
+import { useAuth } from '../features/auth/contexto'
+import { usePreferencias } from '../features/preferencias/contexto'
+
+/** Barra escura do topo (igual ao Pindaíba) + a página da rota. */
+export function AppLayout() {
+  const { sessao, sair } = useAuth()
+  const { escuro, alternarTema, ocultarValores, alternarOcultar } = usePreferencias()
+  const usuario = sessao?.usuario
+
+  return (
+    <div className="app">
+      <header className="topo">
+        <div className="marca">
+          <Link to="/">
+            <span className="logo" aria-hidden="true">🔎</span> Lupa
+          </Link>
+        </div>
+        <div className="topo-acoes">
+          {usuario && (
+            <span className="usuario">
+              {usuario.name}
+              <small>@{usuario.username}</small>
+            </span>
+          )}
+          {usuario?.papel === 'admin' && (
+            <Link className="icone" to="/usuarios/novo" title="Cadastrar usuário">
+              👤＋
+            </Link>
+          )}
+          <button
+            className="icone"
+            title={ocultarValores ? 'Mostrar valores' : 'Ocultar valores'}
+            aria-pressed={ocultarValores}
+            onClick={alternarOcultar}
+          >
+            {ocultarValores ? '🙈' : '👁️'}
+          </button>
+          <button className="icone" title={escuro ? 'Tema claro' : 'Tema escuro'} onClick={alternarTema}>
+            {escuro ? '☀️' : '🌙'}
+          </button>
+          <button className="icone" onClick={() => sair()}>
+            Sair
+          </button>
+        </div>
+      </header>
+      <Outlet />
+    </div>
+  )
+}
