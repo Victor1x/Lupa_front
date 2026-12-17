@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { definirAoNaoAutorizado } from '../../lib/api'
 import { entrar as entrarNaApi } from './api'
@@ -20,12 +21,15 @@ const lerSessao = (): Sessao | null => {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Sessao | null>(lerSessao)
   const [aviso, setAviso] = useState<string | null>(null)
+  const cache = useQueryClient()
 
   const sair = useCallback((motivo?: string) => {
     localStorage.removeItem(CHAVE)
+    // Os dados em cache são da conta que saiu: não podem aparecer para a próxima.
+    cache.clear()
     setSessao(null)
     setAviso(motivo ?? null)
-  }, [])
+  }, [cache])
 
   const entrar = useCallback(async (username: string, password: string) => {
     const nova = await entrarNaApi(username, password)
@@ -40,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => definirAoNaoAutorizado(null)
   }, [sair])
 
-  // O token do back vale 20 min: sai sozinho quando ele vencer.
+  // O token do back vale 5 horas: sai sozinho quando ele vencer.
   useEffect(() => {
     if (!sessao) return
     const falta = new Date(sessao.expiraEm).getTime() - Date.now()
