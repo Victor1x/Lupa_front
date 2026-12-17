@@ -2,16 +2,15 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Dinheiro } from '../../../components/Dinheiro'
 import { formatarCentavos } from '../../../lib/dinheiro'
 import { usePreferencias } from '../../preferencias/contexto'
-import type { Banco } from '../tipos'
+import type { Banco, CartaoDoMes } from '../tipos'
 
-export type FaturaCartao = { id: number; nome: string; banco: string; valor: number }
+type Props = { cartoes: CartaoDoMes[]; bancoDe: (slug: string) => Banco | undefined; rotulo: string }
 
-type Props = { faturas: FaturaCartao[]; bancos: Banco[]; rotulo: string }
-
-export function GastosPorCartao({ faturas, bancos, rotulo }: Props) {
+export function GastosPorCartao({ cartoes, bancoDe, rotulo }: Props) {
   const { ocultarValores } = usePreferencias()
-  const fatias = faturas.filter((f) => f.valor > 0)
-  const cor = (banco: string) => bancos.find((b) => b.id === banco)?.cor ?? '#888'
+  // A pizza só mostra fatias positivas (fatura só de estorno não vira fatia).
+  const fatias = cartoes.filter((c) => c.fatura > 0)
+  const cor = (slug: string) => bancoDe(slug)?.cor ?? '#888'
 
   return (
     <div className="card">
@@ -25,9 +24,9 @@ export function GastosPorCartao({ faturas, bancos, rotulo }: Props) {
         <div className="donut">
           <ResponsiveContainer width="100%" height={220}>
             <PieChart>
-              <Pie data={fatias} dataKey="valor" nameKey="nome" innerRadius={60} outerRadius={95} paddingAngle={2}>
-                {fatias.map((f) => (
-                  <Cell key={f.id} fill={cor(f.banco)} />
+              <Pie data={fatias} dataKey="fatura" nameKey="nome" innerRadius={60} outerRadius={95} paddingAngle={2}>
+                {fatias.map((c) => (
+                  <Cell key={c.id} fill={cor(c.banco)} />
                 ))}
               </Pie>
               <Tooltip
@@ -37,11 +36,11 @@ export function GastosPorCartao({ faturas, bancos, rotulo }: Props) {
             </PieChart>
           </ResponsiveContainer>
           <ul className="legenda">
-            {fatias.map((f) => (
-              <li key={f.id}>
-                <span className="quad" style={{ background: cor(f.banco) }} />
-                {f.nome}
-                <b><Dinheiro centavos={f.valor} /></b>
+            {fatias.map((c) => (
+              <li key={c.id}>
+                <span className="quad" style={{ background: cor(c.banco) }} />
+                {c.nome}
+                <b><Dinheiro centavos={c.fatura} /></b>
               </li>
             ))}
           </ul>

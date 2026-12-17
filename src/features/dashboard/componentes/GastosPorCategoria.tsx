@@ -1,7 +1,11 @@
 import { Dinheiro } from '../../../components/Dinheiro'
+import type { Categorias } from '../tipos'
 
-export function GastosPorCategoria({ categorias, rotulo }: { categorias: { nome: string; valor: number }[]; rotulo: string }) {
-  const maior = Math.max(1, ...categorias.map((c) => c.valor))
+type Props = { dados: Categorias; rotulo: string }
+
+export function GastosPorCategoria({ dados, rotulo }: Props) {
+  // Largura da barra proporcional ao maior valor: só desenho.
+  const maior = Math.max(1, ...dados.categorias.map((c) => c.valor))
 
   return (
     <section className="card">
@@ -10,12 +14,13 @@ export function GastosPorCategoria({ categorias, rotulo }: { categorias: { nome:
         <span className="tag">{rotulo}</span>
       </div>
       <div className="categorias">
-        {categorias.length === 0 && <p className="vazio">Nenhum gasto neste mês.</p>}
-        {categorias.map((c) => (
-          <div key={c.nome} className="cat-linha">
-            <span>{c.nome}</span>
+        {dados.categorias.map((c) => (
+          <div key={c.slug ?? 'sem'} className="cat-linha" title={`${c.quantidade} lançamento(s)`}>
+            <span>
+              <span aria-hidden="true">{c.icone}</span> {c.nome}
+            </span>
             <div className="barra">
-              <div style={{ width: `${(Math.max(0, c.valor) / maior) * 100}%` }} />
+              <div style={{ width: `${(Math.max(0, c.valor) / maior) * 100}%`, background: c.cor }} />
             </div>
             <b><Dinheiro centavos={c.valor} /></b>
           </div>
