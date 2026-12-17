@@ -1,14 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Modal } from '../../components/Modal'
-import { ApiError } from '../../lib/api'
-import { useAuth } from '../auth/contexto'
+import { useAvisos } from '../../lib/avisos'
+import { aposMudar, chaves } from '../../lib/chaves'
+import { mensagemDe } from '../../lib/erros'
 import { desconectar, listarConexoes, pedirConnectToken, registrarConexao, sincronizarConexao } from './api'
 import { CartaoConexao } from './componentes/CartaoConexao'
 import { WidgetPluggy } from './componentes/WidgetPluggy'
 import type { Conexao } from './tipos'
-
-const CHAVE = ['conexoes'] as const
 
 /** Enquanto alguma conexão importa os dados, a lista é relida a cada 10 s (decisão 4). */
 const INTERVALO = 10_000
@@ -16,57 +15,50 @@ const INTERVALO = 10_000
 /** Widget aberto: conexão nova, ou reconexão de uma existente. */
 type Widget = { connectToken: string; conexao?: Conexao }
 
-const mensagem = (erro: unknown) => (erro instanceof ApiError ? erro.message : 'Algo deu errado. Tente de novo.')
-
 export function ConexoesPage() {
-  const token = useAuth().sessao!.token
   const cache = useQueryClient()
+  const avisos = useAvisos()
   const [widget, setWidget] = useState<Widget | null>(null)
   const [confirmar, setConfirmar] = useState<Conexao | null>(null)
-  const [aviso, setAviso] = useState<{ texto: string; ok?: boolean } | null>(null)
 
   const lista = useQuery({
-    queryKey: CHAVE,
-    queryFn: () => listarConexoes(token),
+    queryKey: chaves.conexoes,
+    queryFn: listarConexoes,
     refetchInterval: (consulta) => (consulta.state.data?.some((c) => c.status === 'UPDATING') ? INTERVALO : false),
   })
 
-  const recarregar = () => cache.invalidateQueries({ queryKey: CHAVE })
-  const falhou = (erro: unknown) => setAviso({ texto: mensagem(erro) })
+  const recarregar = () => aposMudar(cache, 'conexao')
+  const falhou = avisos.erro
 
   const abrirWidget = useMutation({
-    mutationFn: (conexao?: Conexao) => pedirConnectToken(token, conexao?.id),
-    onSuccess: (ct, conexao) => {
-      setAviso(null)
-      setWidget({ connectToken: ct.token, conexao })
-    },
+    mutationFn: (conexao?: Conexao) => pedirConnectToken(conexao?.id),
+    onSuccess: (ct, conexao) => setWidget({ connectToken: ct.token, conexao }),
     onError: falhou,
   })
 
   const concluir = useMutation({
     mutationFn: async ({ itemId, conexao }: { itemId: string; conexao?: Conexao }) => {
       // Reconexão: o item já existe no Lupa; só pede para sincronizar de novo.
-      if (conexao) await sincronizarConexao(token, conexao.id)
-      else await registrarConexao(token, itemId)
+      if (conexao) await sincronizarConexao(conexao.id)
+      else await registrarConexao(itemId)
     },
     onSuccess: (_, { conexao }) =>
-      setAviso({ ok: true, texto: conexao ? 'Banco reconectado. Atualizando os dados…' : 'Banco conectado. Importando seus dados…' }),
+      avisos.ok(conexao ? 'Banco reconectado. Atualizando os dados…' : 'Banco conectado. Importando seus dados…'),
     onError: falhou,
     onSettled: recarregar,
   })
 
   const sincronizar = useMutation({
-    mutationFn: (conexao: Conexao) => sincronizarConexao(token, conexao.id),
-    onSuccess: () => setAviso(null),
+    mutationFn: (conexao: Conexao) => sincronizarConexao(conexao.id),
     onError: falhou,
     onSettled: recarregar,
   })
 
   const remover = useMutation({
-    mutationFn: (conexao: Conexao) => desconectar(token, conexao.id),
+    mutationFn: (conexao: Conexao) => desconectar(conexao.id),
     onSuccess: (_, conexao) => {
       setConfirmar(null)
-      setAviso({ ok: true, texto: `${conexao.conector_nome} desconectado. Os dados continuam no Lupa.` })
+      avisos.ok(`${conexao.conector_nome} desconectado. Os dados continuam no Lupa.`)
     },
     onError: (erro) => {
       setConfirmar(null)
@@ -90,16 +82,10 @@ export function ConexoesPage() {
         </button>
       </div>
 
-      {aviso && (
-        <p className={aviso.ok ? 'aviso ok' : 'aviso'} role="status" onClick={() => setAviso(null)} title="Fechar">
-          {aviso.texto}
-        </p>
-      )}
-
       {lista.isPending ? (
         <p className="vazio">Carregando as conexões…</p>
       ) : lista.isError ? (
-        <p className="aviso">{mensagem(lista.error)}</p>
+        <p className="aviso">{mensagemDe(lista.error)}</p>
       ) : conexoes.length === 0 ? (
         <div className="card vazio">
           <p>Nenhum banco conectado ainda.</p>
@@ -130,7 +116,7 @@ export function ConexoesPage() {
             concluir.mutate({ itemId, conexao: widget.conexao })
             setWidget(null)
           }}
-          aoFalhar={(texto) => setAviso({ texto })}
+          aoFalhar={avisos.erro}
           aoFechar={() => setWidget(null)}
         />
       )}
