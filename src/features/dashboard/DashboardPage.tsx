@@ -223,7 +223,7 @@ export function DashboardPage() {
         </CardConsulta>
 
         <CardConsulta titulo="Lançamentos recentes" consulta={recentes} vazio="Nenhum lançamento neste mês.">
-          {(pagina) => <TabelaLancamentos pagina={pagina} bancoDe={bancoDe} />}
+          {(pagina) => <TabelaLancamentos pagina={pagina} bancoDe={bancoDe} mes={mes} banco={filtroBanco} />}
         </CardConsulta>
       </main>
     </>
