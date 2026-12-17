@@ -24,7 +24,7 @@ export function CadastroUsuarioPage() {
     setEnviando(true)
     setErro(null)
     try {
-      setCriado(await cadastrarUsuario(sessao.token, form))
+      setCriado(await cadastrarUsuario(form))
       setForm(VAZIO)
     } catch (err) {
       setErro(err instanceof ApiError ? err : new ApiError(0, 'Não foi possível cadastrar.'))

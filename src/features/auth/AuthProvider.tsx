@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { definirAoNaoAutorizado } from '../../lib/api'
+import { definirAoNaoAutorizado, definirToken } from '../../lib/api'
 import { entrar as entrarNaApi } from './api'
 import { AuthContexto } from './contexto'
 import type { Sessao } from './tipos'
@@ -19,12 +19,18 @@ const lerSessao = (): Sessao | null => {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [sessao, setSessao] = useState<Sessao | null>(lerSessao)
+  // O token vai para o `requisicao()` já ao abrir, antes de qualquer tela pedir dados.
+  const [sessao, setSessao] = useState<Sessao | null>(() => {
+    const salva = lerSessao()
+    definirToken(salva?.token ?? null)
+    return salva
+  })
   const [aviso, setAviso] = useState<string | null>(null)
   const cache = useQueryClient()
 
   const sair = useCallback((motivo?: string) => {
     localStorage.removeItem(CHAVE)
+    definirToken(null)
     // Os dados em cache são da conta que saiu: não podem aparecer para a próxima.
     cache.clear()
     setSessao(null)
@@ -34,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const entrar = useCallback(async (username: string, password: string) => {
     const nova = await entrarNaApi(username, password)
     localStorage.setItem(CHAVE, JSON.stringify(nova))
+    definirToken(nova.token)
     setAviso(null)
     setSessao(nova)
   }, [])
