@@ -9,6 +9,8 @@ import { PreferenciasProvider } from './features/preferencias/PreferenciasProvid
 
 // O painel (com o Recharts) só é baixado depois do login: a tela de login abre mais rápido.
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
+// A tela de conexões traz o widget da Pluggy: também só é baixada quando aberta.
+const ConexoesPage = lazy(() => import('./features/conexoes/ConexoesPage').then((m) => ({ default: m.ConexoesPage })))
 
 export function App() {
   return (
@@ -25,6 +27,14 @@ export function App() {
                   element={
                     <Suspense fallback={<p className="centro">Carregando o painel…</p>}>
                       <DashboardPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="conexoes"
+                  element={
+                    <Suspense fallback={<p className="centro">Carregando as conexões…</p>}>
+                      <ConexoesPage />
                     </Suspense>
                   }
                 />

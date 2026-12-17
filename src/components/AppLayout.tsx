@@ -23,6 +23,9 @@ export function AppLayout() {
               <small>@{usuario.username}</small>
             </span>
           )}
+          <Link className="icone" to="/conexoes" title="Conexões com os bancos">
+            🏦
+          </Link>
           {usuario?.papel === 'admin' && (
             <Link className="icone" to="/usuarios/novo" title="Cadastrar usuário">
               👤＋
