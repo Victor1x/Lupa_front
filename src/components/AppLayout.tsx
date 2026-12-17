@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router'
 import { useAuth } from '../features/auth/contexto'
 import { usePreferencias } from '../features/preferencias/contexto'
+import { AvisosProvider } from './Avisos'
 
 /** Barra escura do topo (igual ao Pindaíba) + a página da rota. */
 export function AppLayout() {
@@ -47,7 +48,9 @@ export function AppLayout() {
           </button>
         </div>
       </header>
-      <Outlet />
+      <AvisosProvider>
+        <Outlet />
+      </AvisosProvider>
     </div>
   )
 }
