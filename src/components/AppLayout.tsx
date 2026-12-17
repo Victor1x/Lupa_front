@@ -24,6 +24,9 @@ export function AppLayout() {
               <small>@{usuario.username}</small>
             </span>
           )}
+          <Link className="icone" to="/lancamentos" title="Lançamentos">
+            🧾
+          </Link>
           <Link className="icone" to="/conexoes" title="Conexões com os bancos">
             🏦
           </Link>
