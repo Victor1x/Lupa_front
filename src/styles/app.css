@@ -449,3 +449,14 @@ button.item-historico:hover, button.item-historico:focus-visible { background: v
 /* Paginação */
 .paginacao { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 0; font-size: 14px; color: var(--texto-2); }
 .paginacao button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Painel com dados reais (nota 15) */
+.card-erro { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; color: var(--neg); font-size: 14px; }
+.card-erro p { margin: 0; }
+.finais { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.finais li { display: flex; align-items: center; gap: 6px; }
+.finais li b { margin-left: auto; }
+.situacao { font-weight: 600; }
+.situacao.atrasada { color: var(--neg); }
+.situacao.paga { color: var(--pos); }
+.divida .selo-pluggy { margin-left: 6px; }
