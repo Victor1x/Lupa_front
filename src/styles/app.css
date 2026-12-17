@@ -420,3 +420,16 @@ button.item-historico:hover, button.item-historico:focus-visible { background: v
 .btn-primario:focus-visible, .btn-sec:focus-visible, .icone:focus-visible, .seletor-banco button:focus-visible, .seg button:focus-visible {
   outline: 2px solid var(--primario); outline-offset: 2px;
 }
+
+/* Conexões (Pluggy, 12.5) */
+.conexoes-topo { margin-bottom: 0; }
+.conexoes-topo h2 { margin: 0; }
+.grid-conexoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.conexao { display: flex; flex-direction: column; gap: 10px; }
+.conexao-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.conexao-topo h3 { margin: 0; font-size: 18px; }
+.conexao-info { color: var(--texto-2); font-size: 14px; margin: 0; }
+.conexao-erro { font-size: 14px; margin: 0; }
+.conexao-acoes { display: flex; gap: 8px; margin-top: auto; }
+.conexao-acoes button:disabled { opacity: .6; cursor: not-allowed; }
+.card.vazio { display: flex; flex-direction: column; align-items: center; gap: 12px; }
