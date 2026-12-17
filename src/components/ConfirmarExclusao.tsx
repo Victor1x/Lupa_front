@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Modal } from '../../../components/Modal'
-import { mensagemDe } from '../../../lib/erros'
+import { Modal } from './Modal'
+import { mensagemDe } from '../lib/erros'
 
 type Props = { texto: string; aoConfirmar: () => Promise<unknown>; aoFechar: () => void }
 
-/** Confirmação numa janela própria (sem `window.confirm`). */
+/** Confirmação numa janela própria (sem `window.confirm`). Um erro do back (ex.: 409) aparece aqui. */
 export function ConfirmarExclusao({ texto, aoConfirmar, aoFechar }: Props) {
   const [apagando, setApagando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -30,11 +30,13 @@ export function ConfirmarExclusao({ texto, aoConfirmar, aoFechar }: Props) {
       )}
       <div className="modal-acoes">
         <button type="button" className="btn-sec" onClick={aoFechar} disabled={apagando}>
-          Cancelar
+          {erro ? 'Fechar' : 'Cancelar'}
         </button>
-        <button type="button" className="btn-perigo" onClick={confirmar} disabled={apagando}>
-          {apagando ? 'Apagando…' : 'Apagar'}
-        </button>
+        {!erro && (
+          <button type="button" className="btn-perigo" onClick={confirmar} disabled={apagando}>
+            {apagando ? 'Apagando…' : 'Apagar'}
+          </button>
+        )}
       </div>
     </Modal>
   )
