@@ -1,0 +1,36 @@
+import { requisicao } from '../../lib/api'
+import type { Paginado } from '../../lib/paginacao'
+import type { Banco, Cartoes, Categorias, FiltroGrafico, GastosMensais, Lancamento, QuantoDevo, Resumo, Saldos } from './tipos'
+
+/** Filtros do painel: banco (slug) e mês (AAAA-MM). Vazio = sem filtro. */
+export type FiltrosPainel = { banco?: string; mes?: string }
+
+const query = (params: Record<string, string | number | undefined>): string => {
+  const busca = new URLSearchParams()
+  for (const [chave, valor] of Object.entries(params)) {
+    if (valor !== undefined && valor !== '') busca.set(chave, String(valor))
+  }
+  const texto = busca.toString()
+  return texto ? `?${texto}` : ''
+}
+
+const dados = async <T,>(caminho: string): Promise<T> => (await requisicao<{ data: T }>(caminho)).data
+
+export const listarBancos = () => dados<Banco[]>('/v1/bancos')
+
+export const buscarSaldos = ({ banco }: FiltrosPainel) => dados<Saldos>(`/v1/painel/saldos${query({ banco })}`)
+
+export const buscarResumo = ({ banco, mes }: FiltrosPainel) => dados<Resumo>(`/v1/painel/resumo${query({ banco, mes })}`)
+
+export const buscarGastosMensais = ({ banco, mes }: FiltrosPainel, filtro: FiltroGrafico) =>
+  dados<GastosMensais>(`/v1/painel/gastos-mensais${query({ banco, mes, filtro })}`)
+
+export const buscarCategorias = ({ banco, mes }: FiltrosPainel) => dados<Categorias>(`/v1/painel/categorias${query({ banco, mes })}`)
+
+export const buscarCartoes = ({ banco, mes }: FiltrosPainel) => dados<Cartoes>(`/v1/painel/cartoes${query({ banco, mes })}`)
+
+/** "Quanto devo" é sempre de hoje: não depende do mês. */
+export const buscarQuantoDevo = ({ banco }: FiltrosPainel) => dados<QuantoDevo>(`/v1/painel/quanto-devo${query({ banco })}`)
+
+export const ultimosLancamentos = ({ banco, mes }: FiltrosPainel, quantos: number) =>
+  requisicao<Paginado<Lancamento>>(`/v1/lancamentos${query({ banco, mes, per_page: quantos })}`)

@@ -1,15 +1,16 @@
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Dinheiro } from '../../../components/Dinheiro'
 import { rotuloMes } from '../../../lib/datas'
-import { formatarCentavos, formatarCurto, somar } from '../../../lib/dinheiro'
+import { formatarCentavos, formatarCurto } from '../../../lib/dinheiro'
 import { usePreferencias } from '../../preferencias/contexto'
-import { FILTROS_GRAFICO, serieMensal, type FiltroGrafico } from '../calculos'
-import type { Banco, Lancamento } from '../tipos'
+import { FILTROS_GRAFICO } from '../rotulos'
+import type { Banco, FiltroGrafico, GastosMensais } from '../tipos'
 
 type Props = {
-  lancamentos: Lancamento[]
-  meses: string[]
-  bancos: Banco[]
+  /** `null` = o filtro não tem nada nos 12 meses */
+  dados: GastosMensais | null
+  mes: string
+  bancoDe: (slug: string) => Banco | undefined
   filtro: FiltroGrafico
   aoMudarFiltro: (f: FiltroGrafico) => void
   aoEscolherMes: (mes: string) => void
@@ -17,13 +18,14 @@ type Props = {
 
 const ESTILO_TOOLTIP = { background: 'var(--card)', border: '1px solid var(--borda)', borderRadius: 8 }
 
-/** Barras empilhadas por banco nos últimos 12 meses. Clicar numa barra escolhe o mês da página. */
-export function GraficoMensal({ lancamentos, meses, bancos, filtro, aoMudarFiltro, aoEscolherMes }: Props) {
+/** Barras empilhadas por banco nos 12 meses até o mês escolhido. Clicar numa barra escolhe o mês da página. */
+export function GraficoMensal({ dados, mes, bancoDe, filtro, aoMudarFiltro, aoEscolherMes }: Props) {
   const { ocultarValores } = usePreferencias()
-  const serie = serieMensal(lancamentos, meses, bancos.map((b) => b.id), filtro)
-  const total = somar(serie, (linha) => somar(bancos, (b) => Number(linha[b.id])))
-  const nome = (id: string) => bancos.find((b) => b.id === id)?.nome ?? id
   const atual = FILTROS_GRAFICO[filtro]
+  const bancos = dados?.bancos ?? []
+  const serie = (dados?.meses ?? []).map((m) => ({ mes: m.mes, ...m.por_banco }))
+  const doMes = dados?.meses.find((m) => m.mes === mes)
+  const nome = (slug: string) => bancoDe(slug)?.nome ?? slug
 
   return (
     <div className="card">
@@ -47,43 +49,50 @@ export function GraficoMensal({ lancamentos, meses, bancos, filtro, aoMudarFiltr
         ))}
       </div>
 
-      <p className="resumo-grafico">
-        Total: <b><Dinheiro centavos={total} /></b>
-        <small>Clique numa barra para ver aquele mês na página toda.</small>
-      </p>
       <p className="explica-filtro">{atual.explica}</p>
 
-      <ResponsiveContainer width="100%" height={300}>
-        <BarChart
-          data={serie}
-          margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-          onClick={(e) => {
-            const indice = Number(e?.activeTooltipIndex ?? -1)
-            if (indice >= 0 && meses[indice]) aoEscolherMes(meses[indice])
-          }}
-          style={{ cursor: 'pointer' }}
-        >
-          <CartesianGrid vertical={false} stroke="var(--borda)" />
-          <XAxis dataKey="mes" tickFormatter={rotuloMes} interval={0} tick={{ fill: 'var(--texto-2)', fontSize: 12 }} axisLine={false} tickLine={false} />
-          <YAxis
-            tickFormatter={(v: number) => (ocultarValores ? '' : formatarCurto(v))}
-            tick={{ fill: 'var(--texto-2)', fontSize: 12 }}
-            axisLine={false}
-            tickLine={false}
-            width={64}
-          />
-          <Tooltip
-            formatter={(valor, banco) => [ocultarValores ? 'R$ •••••' : formatarCentavos(Number(valor)), nome(String(banco))]}
-            labelFormatter={(mes) => rotuloMes(String(mes))}
-            contentStyle={ESTILO_TOOLTIP}
-            cursor={{ fill: 'var(--hover)' }}
-          />
-          <Legend formatter={(id) => nome(String(id))} />
-          {bancos.map((b, i) => (
-            <Bar key={b.id} dataKey={b.id} stackId="bancos" fill={b.cor} radius={i === bancos.length - 1 ? [4, 4, 0, 0] : 0} />
-          ))}
-        </BarChart>
-      </ResponsiveContainer>
+      {dados === null ? (
+        <p className="vazio">Nada em {atual.rotulo.toLowerCase()} nos últimos 12 meses.</p>
+      ) : (
+        <>
+          <p className="resumo-grafico">
+            Em {rotuloMes(mes)}: <b><Dinheiro centavos={doMes?.total ?? 0} /></b>
+            <small>Clique numa barra para ver aquele mês na página toda.</small>
+          </p>
+
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart
+              data={serie}
+              margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+              onClick={(e) => {
+                const indice = Number(e?.activeTooltipIndex ?? -1)
+                if (indice >= 0 && serie[indice]) aoEscolherMes(serie[indice].mes)
+              }}
+              style={{ cursor: 'pointer' }}
+            >
+              <CartesianGrid vertical={false} stroke="var(--borda)" />
+              <XAxis dataKey="mes" tickFormatter={rotuloMes} interval={0} tick={{ fill: 'var(--texto-2)', fontSize: 12 }} axisLine={false} tickLine={false} />
+              <YAxis
+                tickFormatter={(v: number) => (ocultarValores ? '' : formatarCurto(v))}
+                tick={{ fill: 'var(--texto-2)', fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+                width={64}
+              />
+              <Tooltip
+                formatter={(valor, banco) => [ocultarValores ? 'R$ •••••' : formatarCentavos(Number(valor)), nome(String(banco))]}
+                labelFormatter={(m) => rotuloMes(String(m))}
+                contentStyle={ESTILO_TOOLTIP}
+                cursor={{ fill: 'var(--hover)' }}
+              />
+              <Legend formatter={(slug) => nome(String(slug))} />
+              {bancos.map((slug, i) => (
+                <Bar key={slug} dataKey={slug} stackId="bancos" fill={bancoDe(slug)?.cor ?? 'var(--barra)'} radius={i === bancos.length - 1 ? [4, 4, 0, 0] : 0} />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </>
+      )}
     </div>
   )
 }

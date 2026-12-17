@@ -1,12 +1,24 @@
-import { useMemo, useState } from 'react'
+import { useQuery, type UseQueryResult } from '@tanstack/react-query'
+import { useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import { Dinheiro } from '../../components/Dinheiro'
+import { chaves } from '../../lib/chaves'
 import { hojeISO, mesDe, rotuloMes, ultimosMeses } from '../../lib/datas'
-import { somar } from '../../lib/dinheiro'
-import { faturaDoCartao, gastosPorCategoria, resumirMes, ROTULO_TIPO_CONTA, type FiltroGrafico } from './calculos'
-import { gerarDadosFalsos } from './dadosFalsos'
+import { consultaDoPainel } from '../../lib/erros'
+import {
+  buscarCartoes,
+  buscarCategorias,
+  buscarGastosMensais,
+  buscarQuantoDevo,
+  buscarResumo,
+  buscarSaldos,
+  listarBancos,
+  ultimosLancamentos,
+  type FiltrosPainel,
+} from './api'
 import { AbasBancos } from './componentes/AbasBancos'
 import { CardCartoes } from './componentes/CardCartoes'
+import { CardConsulta } from './componentes/CardConsulta'
 import { GastosPorCartao } from './componentes/GastosPorCartao'
 import { GastosPorCategoria } from './componentes/GastosPorCategoria'
 import { GraficoMensal } from './componentes/GraficoMensal'
@@ -14,21 +26,48 @@ import { Kpi } from './componentes/Kpi'
 import { QuantoDevo } from './componentes/QuantoDevo'
 import { SaldoPorTipo } from './componentes/SaldoPorTipo'
 import { TabelaLancamentos } from './componentes/TabelaLancamentos'
-import type { TipoConta } from './tipos'
+import { ROTULO_TIPO_CONTA } from './rotulos'
+import type { FiltroGrafico } from './tipos'
+
+/** Quantos lançamentos o painel mostra (decisão 4 da nota 15). */
+const RECENTES = 10
+
+/** Valor do KPI conforme o estado da consulta: carregando, erro, sem dados ou o valor. */
+function valorDoKpi<T>(consulta: UseQueryResult<T | null>, mostrar: (dados: T) => ReactNode, vazio: ReactNode): ReactNode {
+  if (consulta.isPending) return '…'
+  if (consulta.isError) return '—'
+  return consulta.data === null ? vazio : mostrar(consulta.data)
+}
+
+function linhasDoKpi<T>(consulta: UseQueryResult<T | null>, linhas: (dados: T) => ReactNode[], vazio: string): ReactNode[] {
+  if (consulta.isError) return ['Não foi possível carregar.']
+  if (consulta.isPending) return []
+  return consulta.data === null ? [vazio] : linhas(consulta.data)
+}
 
 /**
- * Painel com DADOS FALSOS (gerarDadosFalsos). Banco e mês ficam na URL
- * (?banco=nubank&mes=2026-11): dá F5 ou manda o link sem perder o filtro.
+ * Painel com os dados do back (nota 15): cada card chama a sua rota do /v1/painel e só mostra
+ * o que vem. Banco e mês ficam na URL (?banco=c6&mes=2026-11): F5 ou link sem perder o filtro.
  */
 export function DashboardPage() {
-  const dados = useMemo(() => gerarDadosFalsos(), [])
   const [params, setParams] = useSearchParams()
   const [filtroGrafico, setFiltroGrafico] = useState<FiltroGrafico>('gastos')
 
   const mesAtual = mesDe(hojeISO())
   const meses = ultimosMeses(mesAtual, 12)
-  const banco = dados.bancos.some((b) => b.id === params.get('banco')) ? (params.get('banco') as string) : 'todos'
   const mes = meses.includes(params.get('mes') ?? '') ? (params.get('mes') as string) : mesAtual
+
+  const todosOsBancos = useQuery({ queryKey: chaves.bancos, queryFn: listarBancos, staleTime: Infinity })
+  const lista = todosOsBancos.data ?? []
+  const bancoDe = (slug: string) => lista.find((b) => b.slug === slug)
+
+  // Banco da URL que não existe volta para "todos" sem chamar o back com ele (P6).
+  const pedido = params.get('banco')
+  const banco = pedido && bancoDe(pedido) ? pedido : 'todos'
+  const filtroBanco = banco === 'todos' ? undefined : banco
+  const doMes: FiltrosPainel = { banco: filtroBanco, mes }
+  const deHoje: FiltrosPainel = { banco: filtroBanco }
+  const pronto = todosOsBancos.isSuccess
 
   const mudar = (chave: 'banco' | 'mes', valor: string, padrao: string) =>
     setParams((p) => {
@@ -37,28 +76,34 @@ export function DashboardPage() {
       return p
     })
 
-  // Tudo abaixo já filtrado pelo banco escolhido
-  const doBanco = <T extends { banco: string }>(itens: T[]) => (banco === 'todos' ? itens : itens.filter((i) => i.banco === banco))
-  const bancos = banco === 'todos' ? dados.bancos : dados.bancos.filter((b) => b.id === banco)
-  const lancamentos = doBanco(dados.lancamentos)
-  const contas = doBanco(dados.contas)
-  const cartoes = doBanco(dados.cartoes)
-  const dividas = doBanco(dados.dividas)
+  const painel = <T,>(rota: string, filtros: FiltrosPainel, fn: () => Promise<T>) =>
+    ({ queryKey: chaves.painel(rota, filtros), queryFn: consultaDoPainel(fn), enabled: pronto }) as const
 
-  const resumo = resumirMes(lancamentos, mes)
-  const saldoTotal = somar(contas, (c) => c.saldo)
-  const cartoesDoMes = cartoes.map((c) => ({ ...c, fatura: faturaDoCartao(lancamentos, c, mes) }))
-  // "Quanto devo" é sempre de hoje: a fatura aberta (mês atual) de cada cartão + empréstimos
-  const faturasAbertas = cartoes.map((c) => ({ ...c, fatura: faturaDoCartao(lancamentos, c, mesAtual) }))
-  const totalFaturas = somar(faturasAbertas, (c) => Math.max(0, c.fatura))
-  const totalDividas = somar(dividas, (d) => d.restante)
+  const saldos = useQuery(painel('saldos', deHoje, () => buscarSaldos(deHoje)))
+  const resumo = useQuery(painel('resumo', doMes, () => buscarResumo(doMes)))
+  const grafico = useQuery(painel(`gastos-mensais:${filtroGrafico}`, doMes, () => buscarGastosMensais(doMes, filtroGrafico)))
+  const cartoes = useQuery(painel('cartoes', doMes, () => buscarCartoes(doMes)))
+  const quantoDevo = useQuery(painel('quanto-devo', deHoje, () => buscarQuantoDevo(deHoje)))
+  const categorias = useQuery(painel('categorias', doMes, () => buscarCategorias(doMes)))
+  const recentes = useQuery({
+    queryKey: chaves.lancamentos({ ...doMes, per_page: RECENTES }),
+    queryFn: () => ultimosLancamentos(doMes, RECENTES),
+    enabled: pronto,
+  })
+
+  // Abas: só os bancos em que você tem algo (decisão 1), pelas consultas sem filtro de banco.
+  const saldosDeTodos = useQuery(painel('saldos', {}, () => buscarSaldos({})))
+  const graficoDeTodos = useQuery(painel('gastos-mensais:gastos', { mes: mesAtual }, () => buscarGastosMensais({ mes: mesAtual }, 'gastos')))
+  const comDados = new Set([...(saldosDeTodos.data?.por_banco.map((b) => b.banco) ?? []), ...(graficoDeTodos.data?.bancos ?? [])])
+  const abas = lista.filter((b) => comDados.has(b.slug) || b.slug === banco)
+
   const rotulo = mes === mesAtual ? 'do mês' : `de ${rotuloMes(mes)}`
   const rotuloFatura = mes === mesAtual ? 'Fatura atual' : `Fatura de ${rotuloMes(mes)}`
 
   return (
     <>
       <nav className="abas">
-        <AbasBancos bancos={dados.bancos} ativo={banco} aoEscolher={(b) => mudar('banco', b, 'todos')} />
+        <AbasBancos bancos={abas} ativo={banco} aoEscolher={(b) => mudar('banco', b, 'todos')} />
         <div className="barra-mes">
           <label>
             Mês
@@ -74,10 +119,7 @@ export function DashboardPage() {
       </nav>
 
       <main className="conteudo">
-        <p className="aviso info" role="note">
-          🧪 Dados de exemplo: o painel ainda não está ligado à API. Os números mudam quando as contas e os cartões
-          existirem no back.
-        </p>
+        {todosOsBancos.isError && <p className="aviso">Não foi possível carregar os bancos. Recarregue a página.</p>}
 
         {mes !== mesAtual && (
           <div className="mes-global">
@@ -92,67 +134,97 @@ export function DashboardPage() {
           <Kpi
             icone="🏦"
             titulo="Saldo total"
-            valor={<Dinheiro centavos={saldoTotal} />}
-            linhas={(Object.keys(ROTULO_TIPO_CONTA) as TipoConta[]).map((t) => (
-              <>
-                {ROTULO_TIPO_CONTA[t]}: <Dinheiro centavos={somar(contas.filter((c) => c.tipo === t), (c) => c.saldo)} />
-              </>
-            ))}
+            valor={valorDoKpi(saldos, (s) => <Dinheiro centavos={s.total} />, <Dinheiro centavos={0} />)}
+            linhas={linhasDoKpi(
+              saldos,
+              (s) =>
+                s.por_tipo.map((t) => (
+                  <>
+                    {ROTULO_TIPO_CONTA[t.tipo]}: <Dinheiro centavos={t.valor} />
+                  </>
+                )),
+              'Nenhuma conta cadastrada.',
+            )}
           />
           <Kpi
             icone="🧾"
             titulo={`Gastos ${rotulo}`}
-            valor={<Dinheiro centavos={resumo.gastos} sinal="saida" />}
-            linhas={[
-              <>No cartão: <Dinheiro centavos={resumo.gastosCartao} /></>,
-              <>Débito e Pix: <Dinheiro centavos={resumo.gastos - resumo.gastosCartao} /></>,
-            ]}
+            valor={valorDoKpi(resumo, (r) => <Dinheiro centavos={r.gastos} sinal="saida" />, <Dinheiro centavos={0} />)}
+            linhas={linhasDoKpi(
+              resumo,
+              (r) => [
+                <>No cartão: <Dinheiro centavos={r.gastos_cartao} /></>,
+                <>Débito e Pix: <Dinheiro centavos={r.gastos_fora_cartao} /></>,
+              ],
+              'Sem lançamentos neste mês.',
+            )}
           />
           <Kpi
             icone="🔁"
             titulo={`Transferências ${rotulo}`}
-            valor={<Dinheiro centavos={resumo.transferencias} />}
-            linhas={[
-              <>{resumo.qtdTransferencias} para outras pessoas</>,
-              <>Guardado/entre minhas contas: <Dinheiro centavos={resumo.guardado} /></>,
-            ]}
+            valor={valorDoKpi(resumo, (r) => <Dinheiro centavos={r.transferencias} />, <Dinheiro centavos={0} />)}
+            linhas={linhasDoKpi(
+              resumo,
+              (r) => [
+                <>{r.qtd_transferencias} para outras pessoas</>,
+                <>Guardado/entre minhas contas: <Dinheiro centavos={r.guardado} /></>,
+                <>Faturas pagas: <Dinheiro centavos={r.faturas_pagas} /></>,
+              ],
+              'Sem lançamentos neste mês.',
+            )}
           />
           <Kpi
             icone="⚠️"
             titulo="Quanto devo"
-            valor={<Dinheiro centavos={totalFaturas + totalDividas} sinal="saida" />}
-            linhas={[
-              <>Faturas abertas: <Dinheiro centavos={totalFaturas} /></>,
-              <>Empréstimos: <Dinheiro centavos={totalDividas} /></>,
-            ]}
+            valor={valorDoKpi(quantoDevo, (q) => <Dinheiro centavos={q.total} sinal="saida" />, <Dinheiro centavos={0} />)}
+            linhas={linhasDoKpi(
+              quantoDevo,
+              (q) => [
+                <>Faturas abertas: <Dinheiro centavos={q.total_faturas} /></>,
+                <>Empréstimos: <Dinheiro centavos={q.total_dividas} /></>,
+              ],
+              'Você não deve nada. 🎉',
+            )}
           />
         </section>
 
         <section className="grid-2">
-          <GraficoMensal
-            lancamentos={lancamentos}
-            meses={meses}
-            bancos={bancos}
-            filtro={filtroGrafico}
-            aoMudarFiltro={setFiltroGrafico}
-            aoEscolherMes={(m) => mudar('mes', m, mesAtual)}
-          />
-          <GastosPorCartao
-            faturas={cartoesDoMes.map((c) => ({ id: c.id, nome: c.nome, banco: c.banco, valor: c.fatura }))}
-            bancos={dados.bancos}
-            rotulo={rotuloFatura}
-          />
+          <CardConsulta
+            titulo="Gastos mensais"
+            consulta={grafico}
+            vazio=""
+            seVazio={
+              <GraficoMensal dados={null} mes={mes} bancoDe={bancoDe} filtro={filtroGrafico} aoMudarFiltro={setFiltroGrafico} aoEscolherMes={(m) => mudar('mes', m, mesAtual)} />
+            }
+          >
+            {(dados) => (
+              <GraficoMensal dados={dados} mes={mes} bancoDe={bancoDe} filtro={filtroGrafico} aoMudarFiltro={setFiltroGrafico} aoEscolherMes={(m) => mudar('mes', m, mesAtual)} />
+            )}
+          </CardConsulta>
+          <CardConsulta titulo="Gastos por cartão" consulta={cartoes} vazio="Sem gastos no cartão neste mês.">
+            {(dados) => <GastosPorCartao cartoes={dados.cartoes} bancoDe={bancoDe} rotulo={rotuloFatura} />}
+          </CardConsulta>
         </section>
 
         <section className="grid-3">
-          <CardCartoes cartoes={cartoesDoMes} bancos={dados.bancos} rotulo={rotuloFatura.toLowerCase()} />
-          <SaldoPorTipo contas={contas} bancos={bancos} />
-          <QuantoDevo faturas={faturasAbertas} dividas={dividas} total={totalFaturas + totalDividas} bancos={dados.bancos} />
+          <CardConsulta titulo="Cartões" consulta={cartoes} vazio="Nenhum cartão com compras neste mês.">
+            {(dados) => <CardCartoes cartoes={dados.cartoes} bancoDe={bancoDe} rotulo={rotuloFatura.toLowerCase()} />}
+          </CardConsulta>
+          <CardConsulta titulo="Saldo por tipo" consulta={saldos} vazio="Nenhuma conta cadastrada.">
+            {(dados) => <SaldoPorTipo saldos={dados} bancoDe={bancoDe} />}
+          </CardConsulta>
+          <CardConsulta titulo="Quanto devo" consulta={quantoDevo} vazio="Você não deve nada. 🎉">
+            {(dados) => <QuantoDevo dados={dados} bancoDe={bancoDe} />}
+          </CardConsulta>
         </section>
 
-        <GastosPorCategoria categorias={gastosPorCategoria(lancamentos, mes)} rotulo={mes === mesAtual ? 'Mês atual' : rotuloMes(mes)} />
+        <CardConsulta titulo="Gastos por categoria" consulta={categorias} vazio="Nenhum gasto neste mês.">
+          {(dados) => <GastosPorCategoria dados={dados} rotulo={mes === mesAtual ? 'Mês atual' : rotuloMes(mes)} />}
+        </CardConsulta>
 
-        <TabelaLancamentos lancamentos={lancamentos} mes={mes} bancos={dados.bancos} cartoes={dados.cartoes} />
+        <CardConsulta titulo="Lançamentos recentes" consulta={recentes} vazio="Nenhum lançamento neste mês.">
+          {(pagina) => <TabelaLancamentos pagina={pagina} bancoDe={bancoDe} />}
+        </CardConsulta>
       </main>
     </>
   )
