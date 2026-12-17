@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { ConfirmarExclusao } from '../../components/ConfirmarExclusao'
 import { Paginacao } from '../../components/Paginacao'
 import { useAvisos } from '../../lib/avisos'
 import { aposMudar, chaves } from '../../lib/chaves'
@@ -19,7 +20,6 @@ import {
   listarCategorias,
   listarLancamentos,
 } from './api'
-import { ConfirmarExclusao } from './componentes/ConfirmarExclusao'
 import { FiltrosLancamentos } from './componentes/FiltrosLancamentos'
 import { FormLancamento } from './componentes/FormLancamento'
 import { TabelaLancamentos } from './componentes/TabelaLancamentos'
