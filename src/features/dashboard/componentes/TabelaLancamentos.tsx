@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Dinheiro } from '../../../components/Dinheiro'
 import { SeloPluggy } from '../../../components/SeloPluggy'
 import { dataBR } from '../../../lib/datas'
@@ -5,11 +6,18 @@ import type { Paginado } from '../../../lib/paginacao'
 import { ehEntrada, ROTULO_MEIO, ROTULO_NATUREZA } from '../rotulos'
 import type { Banco, Lancamento } from '../tipos'
 
-type Props = { pagina: Paginado<Lancamento>; bancoDe: (slug: string) => Banco | undefined }
+type Props = {
+  pagina: Paginado<Lancamento>
+  bancoDe: (slug: string) => Banco | undefined
+  /** Filtros do painel, levados para a tela de lançamentos ("Ver todos") */
+  mes: string
+  banco?: string
+}
 
 /** Os lançamentos mais recentes do mês (a lista completa vai para a tela de lançamentos). */
-export function TabelaLancamentos({ pagina, bancoDe }: Props) {
+export function TabelaLancamentos({ pagina, bancoDe, mes, banco }: Props) {
   const { data: lancamentos, meta } = pagina
+  const verTodos = `/lancamentos?${new URLSearchParams({ mes, ...(banco ? { banco } : {}) }).toString()}`
 
   return (
     <section className="card" id="lancamentos">
@@ -17,9 +25,9 @@ export function TabelaLancamentos({ pagina, bancoDe }: Props) {
         <h2>
           Lançamentos recentes <span className="contador">({lancamentos.length} de {meta.total})</span>
         </h2>
-        <span className="tag" title="A tela de lançamentos vem numa próxima etapa">
-          Ver todos: em breve
-        </span>
+        <Link className="tag" to={verTodos}>
+          Ver todos →
+        </Link>
       </div>
 
       {lancamentos.length === 0 ? (
