@@ -27,6 +27,9 @@ export function AppLayout() {
           <Link className="icone" to="/lancamentos" title="Lançamentos">
             🧾
           </Link>
+          <Link className="icone" to="/cartoes" title="Cartões">
+            💳
+          </Link>
           <Link className="icone" to="/conexoes" title="Conexões com os bancos">
             🏦
           </Link>

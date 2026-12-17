@@ -477,3 +477,25 @@ button.item-historico:hover, button.item-historico:focus-visible { background: v
 .parcelas summary { cursor: pointer; font-size: 14px; }
 .parcelas ul { margin: 8px 0; padding-left: 18px; font-size: 13px; max-height: 160px; overflow-y: auto; }
 @media (max-width: 640px) { .filtros-lancamentos .busca { grid-column: auto; } }
+
+/* Tela de cartões e números (nota 17) */
+.grade-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.cartao-item { display: flex; flex-direction: column; gap: 4px; text-align: left; border-left: 4px solid var(--cor); cursor: pointer; color: var(--texto); font: inherit; }
+.cartao-item:hover { background: var(--hover); }
+.cartao-item small { color: var(--texto-2); }
+.cartao-item-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cartao-item-limite { font-size: 15px; }
+.modal.cartao-modal { max-width: 600px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.form-cartao { display: flex; flex-direction: column; gap: 12px; }
+.form-cartao label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texto-2); }
+.form-cartao input:disabled, .form-cartao select:disabled { opacity: 0.6; cursor: not-allowed; }
+.form-cartao .modal-acoes .apagar { margin-right: auto; }
+.numeros { border: 1px solid var(--borda); border-radius: 8px; padding: 10px 12px; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.numeros legend { font-size: 13px; color: var(--texto-2); padding: 0 4px; }
+.numero-linha { display: grid; grid-template-columns: 80px auto 1fr auto; align-items: center; gap: 8px; }
+.numero-linha.novo { border-top: 1px dashed var(--borda); padding-top: 8px; }
+.numero-linha .numero { font-variant-numeric: tabular-nums; }
+.numero-linha label.check { flex-direction: row; align-items: center; gap: 4px; font-size: 13px; }
+.numero-linha .confirma { display: flex; gap: 4px; }
+.numero-linha .confirma button { padding: 4px 10px; }
+@media (max-width: 560px) { .numero-linha { grid-template-columns: 1fr 1fr; } }
