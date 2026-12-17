@@ -1,57 +1,118 @@
-// Formato provisório dos dados do painel. Valores sempre em CENTAVOS.
-// Vai virar o contrato da API quando o back tiver essas entidades.
+// Formato das respostas da API do painel (valores sempre em CENTAVOS, já calculados no back).
 
-export type Banco = { id: string; nome: string; cor: string }
+export type Banco = { id: number; slug: string; nome: string; cor: string }
 
 export type TipoConta = 'corrente' | 'poupanca'
-export type Conta = { banco: string; tipo: TipoConta; saldo: number }
 
-export type Cartao = {
+export type Saldos = {
+  banco: string | null
+  total: number
+  por_tipo: { tipo: TipoConta; valor: number; percentual: number }[]
+  por_banco: { banco: string; saldo: number }[]
+}
+
+export type Resumo = {
+  mes: string
+  banco: string | null
+  gastos: number
+  gastos_cartao: number
+  gastos_fora_cartao: number
+  transferencias: number
+  qtd_transferencias: number
+  guardado: number
+  faturas_pagas: number
+  receitas: number
+  saldo_total: number
+}
+
+export type FiltroGrafico = 'gastos' | 'cartao' | 'debito' | 'transferencias' | 'guardado' | 'faturas_pagas' | 'receitas'
+
+export type GastosMensais = {
+  filtro: FiltroGrafico
+  ate: string
+  banco: string | null
+  bancos: string[]
+  meses: { mes: string; total: number; por_banco: Record<string, number> }[]
+}
+
+export type CategoriaDoMes = { slug: string | null; nome: string; cor: string; icone: string; valor: number; quantidade: number }
+
+export type Categorias = { mes: string; banco: string | null; total: number; categorias: CategoriaDoMes[] }
+
+export type CartaoDoMes = {
   id: number
-  banco: string
   nome: string
-  final: string
+  banco: string
   limite: number
-  /** Dia em que a fatura fecha: compra nesse dia ou depois vai para a próxima */
-  fechamento: number
-  vencimento: number
+  dia_fechamento: number
+  dia_vencimento: number
+  fatura: number
+  em_aberto: number
+  disponivel: number
+  uso_limite: number
+  sem_final: number
+  sem_final_quantidade: number
+  aviso: string | null
+  finais: { final: string; virtual: boolean; apelido: string | null; valor: number }[]
 }
 
-export type TipoLancamento = 'gasto' | 'receita' | 'transferencia'
-export type Meio = 'cartao' | 'conta' | 'pix'
+export type Cartoes = { mes: string; banco: string | null; total_faturas: number; cartoes: CartaoDoMes[] }
 
-export type Lancamento = {
-  id: number
-  data: string // AAAA-MM-DD
-  hora: string | null
-  tipo: TipoLancamento
-  meio: Meio
-  banco: string
-  cartaoId: number | null
-  /** Mês em que a fatura FECHA (só gasto no cartão): é o mês em que o gasto conta */
-  mesFatura: string | null
-  categoria: string
-  descricao: string
-  /** Positivo; negativo = estorno/cashback no cartão */
+export type SituacaoFatura = 'paga' | 'atrasada' | 'fechada' | 'aberta' | 'futura'
+
+export type FaturaEmAberto = {
+  competencia: string
+  vencimento: string
+  situacao: SituacaoFatura
   valor: number
-  /** Transferência entre contas próprias, aplicação ou pagamento de fatura */
-  propria: boolean
+  pago: number
+  restante: number
+  origem: 'calculada' | 'banco'
 }
 
-export type Divida = {
+export type ParcelamentoEmAberto = { descricao: string; valor_parcela: number; parcelas: number; parcelas_restantes: number; restante: number }
+
+export type DividaEmAberto = {
   id: number
-  banco: string
   descricao: string
+  banco: string
   total: number
   restante: number
   parcela: number
-  parcelasRestantes: number
+  parcelas_restantes: number
+  dia_vencimento: number
+  proximo_vencimento: string
+  percentual_pago: number
 }
 
-export type DadosPainel = {
-  bancos: Banco[]
-  contas: Conta[]
-  cartoes: Cartao[]
-  lancamentos: Lancamento[]
-  dividas: Divida[]
+export type QuantoDevo = {
+  hoje: string
+  banco: string | null
+  total: number
+  total_faturas: number
+  total_dividas: number
+  pagamentos_sem_fatura: number
+  aviso: string | null
+  cartoes: { id: number; nome: string; banco: string; em_aberto: number; faturas: FaturaEmAberto[]; parcelamentos: ParcelamentoEmAberto[] }[]
+  dividas: DividaEmAberto[]
+}
+
+export type Natureza = 'gasto' | 'receita' | 'transferencia_terceiros' | 'entre_contas' | 'aplicacao' | 'pagamento_fatura' | 'resgate'
+export type Meio = 'cartao' | 'debito' | 'pix' | 'boleto' | 'outro'
+
+export type Lancamento = {
+  id: number
+  data: string
+  hora: string | null
+  descricao: string
+  valor: number
+  natureza: Natureza
+  meio: Meio
+  banco: string
+  competencia: string
+  cartao: { id: number; nome: string } | null
+  final: { id: number; final: string; virtual: boolean; apelido: string | null } | null
+  categoria: { slug: string; nome: string; cor: string; icone: string } | null
+  parcelamento: { id: string; parcela: number; parcelas: number } | null
+  origem: 'manual' | 'pluggy'
 }
