@@ -513,3 +513,21 @@ button.item-historico:hover, button.item-historico:focus-visible { background: v
 .form-conta label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texto-2); }
 .form-conta input:disabled, .form-conta select:disabled { opacity: 0.6; cursor: not-allowed; }
 .form-conta .modal-acoes .apagar { margin-right: auto; }
+
+/* Tela de dívidas (nota 19) */
+.grade-dividas { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.divida-card { display: flex; flex-direction: column; gap: 6px; text-align: left; background: transparent; border: 1px solid var(--borda); border-left: 4px solid var(--cor); border-radius: 10px; padding: 12px; cursor: pointer; color: var(--texto); font: inherit; }
+.divida-card:hover { background: var(--hover); }
+.divida-card small { color: var(--texto-2); font-size: 12px; }
+.divida-topo, .divida-linha { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.divida-linha { font-size: 14px; }
+.divida-linha.secundaria { color: var(--texto-2); font-size: 13px; }
+.divida-card .barra { margin: 4px 0 0; }
+.selo-quitada { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--pos); color: #fff; }
+.modal.divida-modal { max-width: 560px; }
+.form-divida { display: flex; flex-direction: column; gap: 12px; }
+.form-divida label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texto-2); }
+.form-divida .linha-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.form-divida input:disabled, .form-divida select:disabled { opacity: 0.6; cursor: not-allowed; }
+.form-divida .modal-acoes .apagar { margin-right: auto; }
+@media (max-width: 560px) { .form-divida .linha-3 { grid-template-columns: 1fr; } }
