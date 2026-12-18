@@ -116,3 +116,47 @@ export type Lancamento = {
   parcelamento: { id: string; parcela: number; parcelas: number } | null
   origem: 'manual' | 'pluggy'
 }
+
+/** Situação de uma parcela no histórico (nota 24): calculada pelo back. */
+export type SituacaoParcela = 'lancada' | 'futura' | 'prevista' | 'sem_dado'
+
+export type ParcelaDoHistorico = {
+  numero: number
+  data: string
+  mes_fatura: string
+  valor: number
+  situacao: SituacaoParcela
+  /** id do lançamento, ou null quando a parcela foi calculada */
+  lancamento: number | null
+}
+
+export type CompraParcelada = {
+  id: string
+  descricao: string
+  categoria: string | null
+  banco: string
+  cartao: { id: number; nome: string }
+  final: { final: string; apelido: string | null } | null
+  data_compra: string
+  valor_parcela: number
+  valor_total: number
+  total_parcelas: number
+  pagas: number
+  restantes: number
+  valor_restante: number
+  quitado: boolean
+  proxima_data: string | null
+  proxima_prevista: boolean
+  ultima_data: string
+  parcelas_previstas: number
+  parcela_no_mes: { numero: number; valor: number; situacao: SituacaoParcela } | null
+  historico: ParcelaDoHistorico[]
+}
+
+/** `GET /v1/painel/parcelamentos` */
+export type Parcelamentos = {
+  banco: string | null
+  mes: string | null
+  totais: { mes: string; proximo_mes: string; parcelas_do_mes: number; parcelas_do_proximo: number; falta_pagar: number }
+  compras: CompraParcelada[]
+}

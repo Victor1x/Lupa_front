@@ -1,5 +1,5 @@
 // Rótulos e textos do painel (só apresentação: nenhuma conta aqui).
-import type { FiltroGrafico, Meio, Natureza, SituacaoFatura, TipoConta } from './tipos'
+import type { CompraParcelada, FiltroGrafico, Meio, Natureza, SituacaoFatura, SituacaoParcela, TipoConta } from './tipos'
 
 export const ROTULO_TIPO_CONTA: Record<TipoConta, string> = { corrente: 'Conta corrente', poupanca: 'Poupança/caixinha' }
 
@@ -42,3 +42,15 @@ export const ehEntrada = (natureza: Natureza, valor: number): boolean =>
 
 /** 42.3 → "42,3%" */
 export const percentual = (valor: number): string => `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
+
+/** Situação da parcela no histórico (como no Pindaíba). */
+export const SITUACAO_PARCELA: Record<SituacaoParcela, { rotulo: string; dica: string }> = {
+  lancada: { rotulo: 'já caiu', dica: 'Parcela já lançada no cartão' },
+  futura: { rotulo: 'agendada', dica: 'O banco já informou esta parcela' },
+  prevista: { rotulo: 'prevista', dica: 'O banco ainda não mandou esta parcela: data e valor calculados a partir da mais próxima' },
+  sem_dado: { rotulo: 'sem dado', dica: 'O banco não enviou esta parcela: data estimada' },
+}
+
+/** "Nubank •• 4821" (ou o apelido do número, se houver). */
+export const nomeDoCartao = (compra: CompraParcelada): string =>
+  compra.final ? `${compra.cartao.nome} •• ${compra.final.apelido ?? compra.final.final}` : compra.cartao.nome

@@ -1,6 +1,6 @@
 import { requisicao } from '../../lib/api'
 import type { Paginado } from '../../lib/paginacao'
-import type { Banco, Cartoes, Categorias, FiltroGrafico, GastosMensais, Lancamento, QuantoDevo, Resumo, Saldos } from './tipos'
+import type { Banco, Cartoes, Categorias, FiltroGrafico, GastosMensais, Lancamento, Parcelamentos, QuantoDevo, Resumo, Saldos } from './tipos'
 
 /** Filtros do painel: banco (slug) e mês (AAAA-MM). Vazio = sem filtro. */
 export type FiltrosPainel = { banco?: string; mes?: string }
@@ -31,6 +31,9 @@ export const buscarCartoes = ({ banco, mes }: FiltrosPainel) => dados<Cartoes>(`
 
 /** "Quanto devo" é sempre de hoje: não depende do mês. */
 export const buscarQuantoDevo = ({ banco }: FiltrosPainel) => dados<QuantoDevo>(`/v1/painel/quanto-devo${query({ banco })}`)
+
+/** Compras parceladas: sem `mes`, as em andamento; com `mes`, as que têm parcela na fatura daquele mês. */
+export const buscarParcelamentos = ({ banco, mes }: FiltrosPainel) => dados<Parcelamentos>(`/v1/painel/parcelamentos${query({ banco, mes })}`)
 
 export const ultimosLancamentos = ({ banco, mes }: FiltrosPainel, quantos: number) =>
   requisicao<Paginado<Lancamento>>(`/v1/lancamentos${query({ banco, mes, per_page: quantos })}`)
