@@ -568,3 +568,18 @@ button.item-historico:hover, button.item-historico:focus-visible { background: v
 .form-perfil label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texto-2); }
 .form-perfil input { font-family: ui-monospace, monospace; }
 @media (max-width: 800px) { .perfil { grid-template-columns: 1fr; } }
+
+/* Tela de usuários (nota 23) */
+.usuarios-tabela tbody tr { cursor: pointer; }
+.usuarios-tabela tbody tr:hover { background: var(--hover); }
+.usuarios-tabela tr.desativado { opacity: 0.55; }
+.usuarios-tabela small { color: var(--texto-2); }
+.modal.usuario-modal { max-width: 560px; }
+.form-usuario { display: flex; flex-direction: column; gap: 12px; }
+.form-usuario label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texto-2); }
+.form-usuario .linha-check { flex-direction: row; align-items: center; gap: 8px; align-self: end; }
+.form-usuario input:disabled, .form-usuario .seg button:disabled { opacity: 0.6; cursor: not-allowed; }
+.senha-usuario { border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.senha-usuario legend { font-size: 13px; color: var(--texto-2); padding: 0 4px; }
+.senha-usuario input { font-family: ui-monospace, monospace; }
+.linha-botoes { display: flex; gap: 8px; }

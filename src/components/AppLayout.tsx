@@ -43,8 +43,8 @@ export function AppLayout() {
             🏦
           </Link>
           {usuario?.papel === 'admin' && (
-            <Link className="icone" to="/usuarios/novo" title="Cadastrar usuário">
-              👤＋
+            <Link className="icone" to="/usuarios" title="Usuários">
+              👥
             </Link>
           )}
           <button

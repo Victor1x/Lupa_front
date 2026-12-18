@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AppLayout } from './components/AppLayout'
 import { AuthProvider } from './features/auth/AuthProvider'
-import { CadastroUsuarioPage } from './features/auth/CadastroUsuarioPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { RotaProtegida } from './features/auth/RotaProtegida'
 import { PreferenciasProvider } from './features/preferencias/PreferenciasProvider'
@@ -11,6 +10,7 @@ import { PreferenciasProvider } from './features/preferencias/PreferenciasProvid
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 // A tela de conexões traz o widget da Pluggy: também só é baixada quando aberta.
 const ConexoesPage = lazy(() => import('./features/conexoes/ConexoesPage').then((m) => ({ default: m.ConexoesPage })))
+const UsuariosPage = lazy(() => import('./features/usuarios/UsuariosPage').then((m) => ({ default: m.UsuariosPage })))
 const PerfilPage = lazy(() => import('./features/perfil/PerfilPage').then((m) => ({ default: m.PerfilPage })))
 const InvestimentosPage = lazy(() =>
   import('./features/investimentos/InvestimentosPage').then((m) => ({ default: m.InvestimentosPage })),
@@ -95,7 +95,14 @@ export function App() {
                   }
                 />
                 <Route element={<RotaProtegida soAdmin />}>
-                  <Route path="usuarios/novo" element={<CadastroUsuarioPage />} />
+                  <Route
+                    path="usuarios"
+                    element={
+                      <Suspense fallback={<p className="centro">Carregando os usuários…</p>}>
+                        <UsuariosPage />
+                      </Suspense>
+                    }
+                  />
                 </Route>
               </Route>
             </Route>
