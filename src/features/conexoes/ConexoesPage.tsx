@@ -2,10 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Modal } from '../../components/Modal'
 import { useAvisos } from '../../lib/avisos'
-import { aposMudar, chaves } from '../../lib/chaves'
+import { aposImportar, aposMudar, chaves } from '../../lib/chaves'
 import { mensagemDe } from '../../lib/erros'
-import { desconectar, listarConexoes, pedirConnectToken, registrarConexao, sincronizarConexao } from './api'
+import { listarBancos } from '../dashboard/api'
+import { desconectar, listarConexoes, pedirConnectToken, registrarConexao, sincronizarConexao, trocarBanco } from './api'
 import { CartaoConexao } from './componentes/CartaoConexao'
+import { TrocarBanco } from './componentes/TrocarBanco'
 import { WidgetPluggy } from './componentes/WidgetPluggy'
 import type { Conexao } from './tipos'
 
@@ -20,12 +22,16 @@ export function ConexoesPage() {
   const avisos = useAvisos()
   const [widget, setWidget] = useState<Widget | null>(null)
   const [confirmar, setConfirmar] = useState<Conexao | null>(null)
+  const [trocando, setTrocando] = useState<Conexao | null>(null)
 
   const lista = useQuery({
     queryKey: chaves.conexoes,
     queryFn: listarConexoes,
     refetchInterval: (consulta) => (consulta.state.data?.some((c) => c.status === 'UPDATING') ? INTERVALO : false),
   })
+
+  const bancos = useQuery({ queryKey: chaves.bancos, queryFn: listarBancos, staleTime: Infinity })
+  const nomeDoBanco = (slug: string | null) => (slug ? (bancos.data?.find((b) => b.slug === slug)?.nome ?? slug) : null)
 
   const recarregar = () => aposMudar(cache, 'conexao')
   const falhou = avisos.erro
@@ -50,6 +56,8 @@ export function ConexoesPage() {
 
   const sincronizar = useMutation({
     mutationFn: (conexao: Conexao) => sincronizarConexao(conexao.id),
+    onSuccess: (_, conexao) =>
+      avisos.ok(conexao.atualiza_sozinha ? 'Buscando o que o Meu Pluggy já trouxe…' : 'Sincronização pedida. Atualizando os dados…'),
     onError: falhou,
     onSettled: recarregar,
   })
@@ -66,6 +74,15 @@ export function ConexoesPage() {
     },
     onSettled: recarregar,
   })
+
+  /** A6: os dados mudaram de banco, então tudo recarrega (inclusive a lista de bancos). */
+  const confirmarTroca = async (banco: string) => {
+    if (!trocando) return
+    await trocarBanco(trocando.id, banco)
+    avisos.ok(`${trocando.conector_nome} agora está ligado a ${nomeDoBanco(banco)}.`)
+    setTrocando(null)
+    await aposImportar(cache)
+  }
 
   const ocupado = abrirWidget.isPending || concluir.isPending || sincronizar.isPending || remover.isPending
   const conexoes = lista.data ?? []
@@ -99,10 +116,12 @@ export function ConexoesPage() {
             <CartaoConexao
               key={conexao.id}
               conexao={conexao}
+              nomeBanco={nomeDoBanco(conexao.banco)}
               ocupado={ocupado}
               aoSincronizar={() => sincronizar.mutate(conexao)}
               aoReconectar={() => abrirWidget.mutate(conexao)}
               aoDesconectar={() => setConfirmar(conexao)}
+              aoTrocarBanco={() => setTrocando(conexao)}
             />
           ))}
         </div>
@@ -119,6 +138,10 @@ export function ConexoesPage() {
           aoFalhar={avisos.erro}
           aoFechar={() => setWidget(null)}
         />
+      )}
+
+      {trocando && (
+        <TrocarBanco conexao={trocando} bancos={bancos.data ?? []} aoTrocar={confirmarTroca} aoFechar={() => setTrocando(null)} />
       )}
 
       {confirmar && (
