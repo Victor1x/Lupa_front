@@ -531,3 +531,11 @@ button.item-historico:hover, button.item-historico:focus-visible { background: v
 .form-divida input:disabled, .form-divida select:disabled { opacity: 0.6; cursor: not-allowed; }
 .form-divida .modal-acoes .apagar { margin-right: auto; }
 @media (max-width: 560px) { .form-divida .linha-3 { grid-template-columns: 1fr; } }
+
+/* Ajustes na tela de conexões (nota 20) */
+.conexao-banco { font-size: 14px; margin: 0; color: var(--texto-2); }
+.conexao-banco b { color: var(--texto); }
+.conexao-banco .link { background: none; border: 0; padding: 0; color: var(--barra); cursor: pointer; font: inherit; text-decoration: underline; }
+.conexao-banco .link:disabled { opacity: .5; cursor: not-allowed; }
+.form-trocar-banco { display: flex; flex-direction: column; gap: 12px; }
+.form-trocar-banco label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texto-2); }
