@@ -12,6 +12,8 @@ export type Conexao = {
   erro: string | null
   sincronizado_em: string | null
   proxima_sincronizacao_em: string | null
+  /** O banco se atualiza sozinho (Meu Pluggy): "sincronizar" só busca o que já chegou (12.7) */
+  atualiza_sozinha: boolean
 }
 
 /** Token do widget da Pluggy: usado na hora e descartado (vale 30 min). */
