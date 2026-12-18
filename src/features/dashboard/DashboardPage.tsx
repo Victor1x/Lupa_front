@@ -23,6 +23,7 @@ import { GastosPorCartao } from './componentes/GastosPorCartao'
 import { GastosPorCategoria } from './componentes/GastosPorCategoria'
 import { GraficoMensal } from './componentes/GraficoMensal'
 import { Kpi } from './componentes/Kpi'
+import { Parcelamentos } from './componentes/Parcelamentos'
 import { QuantoDevo } from './componentes/QuantoDevo'
 import { SaldoPorTipo } from './componentes/SaldoPorTipo'
 import { TabelaLancamentos } from './componentes/TabelaLancamentos'
@@ -217,6 +218,8 @@ export function DashboardPage() {
             {(dados) => <QuantoDevo dados={dados} bancoDe={bancoDe} />}
           </CardConsulta>
         </section>
+
+        <Parcelamentos banco={filtroBanco} bancoDe={bancoDe} pronto={pronto} />
 
         <CardConsulta titulo="Gastos por categoria" consulta={categorias} vazio="Nenhum gasto neste mês.">
           {(dados) => <GastosPorCategoria dados={dados} rotulo={mes === mesAtual ? 'Mês atual' : rotuloMes(mes)} />}
