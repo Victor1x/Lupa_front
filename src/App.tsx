@@ -11,6 +11,7 @@ import { PreferenciasProvider } from './features/preferencias/PreferenciasProvid
 const DashboardPage = lazy(() => import('./features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })))
 // A tela de conexões traz o widget da Pluggy: também só é baixada quando aberta.
 const ConexoesPage = lazy(() => import('./features/conexoes/ConexoesPage').then((m) => ({ default: m.ConexoesPage })))
+const DividasPage = lazy(() => import('./features/dividas/DividasPage').then((m) => ({ default: m.DividasPage })))
 const ContasPage = lazy(() => import('./features/contas/ContasPage').then((m) => ({ default: m.ContasPage })))
 const CartoesPage = lazy(() => import('./features/cartoes/CartoesPage').then((m) => ({ default: m.CartoesPage })))
 const LancamentosPage = lazy(() => import('./features/lancamentos/LancamentosPage').then((m) => ({ default: m.LancamentosPage })))
@@ -38,6 +39,14 @@ export function App() {
                   element={
                     <Suspense fallback={<p className="centro">Carregando os lançamentos…</p>}>
                       <LancamentosPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="dividas"
+                  element={
+                    <Suspense fallback={<p className="centro">Carregando as dívidas…</p>}>
+                      <DividasPage />
                     </Suspense>
                   }
                 />
