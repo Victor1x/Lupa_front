@@ -558,3 +558,13 @@ button.item-historico:hover, button.item-historico:focus-visible { background: v
 .detalhe-invest dt { color: var(--texto-2); font-size: 12px; }
 .detalhe-invest dd { margin: 0; font-size: 14px; }
 @media (max-width: 640px) { .invest-totais, .invest-divisao, .detalhe-invest { grid-template-columns: 1fr; } }
+
+/* Tela de perfil (nota 22) */
+.perfil { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; align-items: start; }
+.perfil-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; }
+.perfil-dados dt { color: var(--texto-2); font-size: 12px; }
+.perfil-dados dd { margin: 0; font-size: 15px; }
+.form-perfil { display: flex; flex-direction: column; gap: 12px; }
+.form-perfil label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texto-2); }
+.form-perfil input { font-family: ui-monospace, monospace; }
+@media (max-width: 800px) { .perfil { grid-template-columns: 1fr; } }
