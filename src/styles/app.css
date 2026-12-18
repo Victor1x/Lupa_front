@@ -499,3 +499,17 @@ button.item-historico:hover, button.item-historico:focus-visible { background: v
 .numero-linha .confirma { display: flex; gap: 4px; }
 .numero-linha .confirma button { padding: 4px 10px; }
 @media (max-width: 560px) { .numero-linha { grid-template-columns: 1fr 1fr; } }
+
+/* Tela de contas (nota 18) */
+.grupos-contas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.grupo-conta { border: 1px solid var(--borda); border-left: 4px solid var(--cor); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.grupo-conta h3 { margin: 0 0 2px; font-size: 15px; }
+.conta-linha { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: transparent; border: 0; border-radius: 8px; padding: 8px; text-align: left; cursor: pointer; color: var(--texto); font: inherit; }
+.conta-linha:hover { background: var(--hover); }
+.conta-linha small { display: block; color: var(--texto-2); font-size: 12px; }
+.conta-linha .negativo { color: var(--neg); }
+.modal.conta-modal { max-width: 480px; }
+.form-conta { display: flex; flex-direction: column; gap: 12px; }
+.form-conta label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--texto-2); }
+.form-conta input:disabled, .form-conta select:disabled { opacity: 0.6; cursor: not-allowed; }
+.form-conta .modal-acoes .apagar { margin-right: auto; }
