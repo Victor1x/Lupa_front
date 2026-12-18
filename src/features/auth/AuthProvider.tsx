@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { definirAoNaoAutorizado, definirToken } from '../../lib/api'
-import { entrar as entrarNaApi } from './api'
+import { entrar as entrarNaApi, sairNaApi } from './api'
 import { AuthContexto } from './contexto'
 import type { Sessao } from './tipos'
 
@@ -37,6 +37,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAviso(motivo ?? null)
   }, [cache])
 
+  // P5 (nota 22): o token deixa de valer no back; sem rede ou já vencido, sai do navegador mesmo assim.
+  const sairDaConta = useCallback(async () => {
+    try {
+      await sairNaApi()
+    } catch {
+      // decisão 2: a sessão do navegador é limpa de qualquer jeito
+    }
+    sair()
+  }, [sair])
+
   const entrar = useCallback(async (username: string, password: string) => {
     const nova = await entrarNaApi(username, password)
     localStorage.setItem(CHAVE, JSON.stringify(nova))
@@ -59,5 +69,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [sessao, sair])
 
-  return <AuthContexto.Provider value={{ sessao, aviso, entrar, sair }}>{children}</AuthContexto.Provider>
+  return <AuthContexto.Provider value={{ sessao, aviso, entrar, sair, sairDaConta }}>{children}</AuthContexto.Provider>
 }

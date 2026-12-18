@@ -11,6 +11,11 @@ export async function entrar(username: string, password: string): Promise<Sessao
   return { token: data.token, expiraEm: data.expira_em, usuario: data.usuario }
 }
 
+/** Apaga o token atual no back (`204`). */
+export async function sairNaApi(): Promise<void> {
+  await requisicao<void>('/v1/auth/logout', { method: 'POST' })
+}
+
 export async function cadastrarUsuario(novo: NovoUsuario): Promise<Usuario> {
   const { data } = await requisicao<{ data: Usuario }>('/v1/auth/cadastro', { method: 'POST', body: novo })
   return data

@@ -5,7 +5,7 @@ import { AvisosProvider } from './Avisos'
 
 /** Barra escura do topo (igual ao Pindaíba) + a página da rota. */
 export function AppLayout() {
-  const { sessao, sair } = useAuth()
+  const { sessao, sairDaConta } = useAuth()
   const { escuro, alternarTema, ocultarValores, alternarOcultar } = usePreferencias()
   const usuario = sessao?.usuario
 
@@ -58,7 +58,10 @@ export function AppLayout() {
           <button className="icone" title={escuro ? 'Tema claro' : 'Tema escuro'} onClick={alternarTema}>
             {escuro ? '☀️' : '🌙'}
           </button>
-          <button className="icone" onClick={() => sair()}>
+          <Link className="icone" to="/perfil" title="Perfil">
+            👤
+          </Link>
+          <button className="icone" onClick={() => void sairDaConta()}>
             Sair
           </button>
         </div>
