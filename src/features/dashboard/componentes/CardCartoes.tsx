@@ -1,14 +1,19 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { Dinheiro } from '../../../components/Dinheiro'
 import { percentual } from '../rotulos'
 import type { Banco, CartaoDoMes, NumeroDoCartao } from '../tipos'
 import { JanelaNumeroCartao } from './JanelaNumeroCartao'
 
-type Props = { cartoes: CartaoDoMes[]; bancoDe: (slug: string) => Banco | undefined; rotulo: string; mes: string }
+type Props = {
+  cartoes: CartaoDoMes[]
+  bancoDe: (slug: string) => Banco | undefined
+  rotulo: string
+  /** Clique no nome do cartão: a janela da fatura (decisão 3 da ampliação) */
+  aoAbrirFatura: (cartao: CartaoDoMes) => void
+}
 
 /** Igual ao card "Cartões" do Pindaíba; os números, a ordem e as partes da fatura vêm prontos do back. */
-export function CardCartoes({ cartoes, bancoDe, rotulo, mes }: Props) {
+export function CardCartoes({ cartoes, bancoDe, rotulo, aoAbrirFatura }: Props) {
   const [editando, setEditando] = useState<{ cartao: CartaoDoMes; numero: NumeroDoCartao } | null>(null)
 
   return (
@@ -20,16 +25,12 @@ export function CardCartoes({ cartoes, bancoDe, rotulo, mes }: Props) {
         {cartoes.map((c) => (
           <div key={c.id} className="cartao" style={{ ['--cor' as string]: bancoDe(c.banco)?.cor ?? '#888' }}>
             <div className="cartao-linha">
-              <Link
-                className="link"
-                to={`/lancamentos?${new URLSearchParams({ mes, cartao: String(c.id) }).toString()}`}
-                title="Ver as compras deste cartão no mês"
-              >
+              <button type="button" className="link" onClick={() => aoAbrirFatura(c)} title="Ver a fatura deste cartão">
                 <b>{c.nome}</b>
                 <small>
                   {c.final_principal && `•••• ${c.final_principal} · `}fecha dia {c.dia_fechamento} · vence dia {c.dia_vencimento}
                 </small>
-              </Link>
+              </button>
               <span className="valor-fatura">
                 <b>
                   <Dinheiro centavos={c.fatura} />

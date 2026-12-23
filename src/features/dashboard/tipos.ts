@@ -1,3 +1,5 @@
+import type { Lancamento as LancamentoCompleto } from '../lancamentos/tipos'
+
 // Formato das respostas da API do painel (valores sempre em CENTAVOS, já calculados no back).
 
 export type Banco = { id: number; slug: string; nome: string; cor: string }
@@ -182,4 +184,41 @@ export type Parcelamentos = {
   mes: string | null
   totais: { mes: string; proximo_mes: string; parcelas_do_mes: number; parcelas_do_proximo: number; falta_pagar: number }
   compras: CompraParcelada[]
+}
+
+/** Gráfico de um mês dia a dia (20/25, ampliação): todos os dias do mês e as datas de fora que caíram nele. */
+export type GastosDiarios = {
+  filtro: FiltroGrafico
+  mes: string
+  banco: string | null
+  total: number
+  bancos: string[]
+  dias: { dia: string; total: number; por_banco: Record<string, number> }[]
+}
+
+/** O que entrou ou saiu num dia do gráfico (com o mesmo filtro e competência). */
+export type GastosDoDia = {
+  filtro: FiltroGrafico
+  dia: string
+  mes: string
+  banco: string | null
+  total: number
+  subtotais: { grupo: string; valor: number }[]
+  lancamentos: LancamentoCompleto[]
+}
+
+/** Uma fatura do cartão com os detalhes (janela da fatura). */
+export type FaturaDoCartao = {
+  cartao: { id: number; nome: string; banco: string; final_principal: string | null }
+  competencia: string
+  situacao: SituacaoFatura
+  inicio: string
+  fim: string
+  fechamento: string
+  vencimento: string
+  resumo: { gastos: number; total_banco: number | null; pagamentos: { data: string; valor: number }[]; pago: number; falta_pagar: number }
+  por_numero: { id: number | null; final: string | null; apelido: string | null; virtual: boolean; valor: number }[]
+  final: number | null
+  lancamentos: LancamentoCompleto[]
+  competencias: string[]
 }
