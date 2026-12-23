@@ -23,8 +23,9 @@ import {
 import { FiltrosLancamentos } from './componentes/FiltrosLancamentos'
 import { FormLancamento } from './componentes/FormLancamento'
 import { TabelaLancamentos } from './componentes/TabelaLancamentos'
+import { formDoLancamento, formDoParcelamento } from './formularios'
 import type { DadosLancamento, Lancamento, Parcelamento } from './tipos'
-import { formVazio, type FormLancamento as Form } from './validacao'
+import { formVazio } from './validacao'
 
 type Aberto =
   | { tipo: 'novo' }
@@ -34,38 +35,6 @@ type Aberto =
 type Excluir = { tipo: 'lancamento'; id: number } | { tipo: 'parcelamento'; id: string; parcelas: number }
 
 const FILTROS = ['mes', 'banco', 'natureza', 'cartao', 'categoria', 'busca'] as const
-
-const formDoLancamento = (l: Lancamento): Form => ({
-  data: l.data,
-  hora: l.hora ?? '',
-  descricao: l.descricao,
-  valor: Math.abs(l.valor),
-  estorno: l.natureza === 'gasto' && l.valor < 0,
-  natureza: l.natureza,
-  meio: l.meio,
-  banco: l.banco,
-  cartao: l.cartao?.id ?? null,
-  final: l.final?.id ?? null,
-  categoria: l.categoria?.slug ?? '',
-  parcelas: '',
-  faturaCartao: l.fatura_paga?.cartao_id ?? null,
-  faturaCompetencia: l.fatura_paga?.competencia ?? '',
-})
-
-const formDoParcelamento = (p: Parcelamento): Form => ({
-  ...formVazio(),
-  data: p.data_compra,
-  hora: p.hora ?? '',
-  descricao: p.descricao,
-  valor: p.valor_total,
-  natureza: 'gasto',
-  meio: 'cartao',
-  banco: p.banco,
-  cartao: p.cartao?.id ?? null,
-  final: p.final?.id ?? null,
-  categoria: p.categoria?.slug ?? '',
-  parcelas: String(p.parcelas),
-})
 
 /** Tela de lançamentos (nota 16): filtros e página na URL; criar, editar e apagar em janelas. */
 export function LancamentosPage() {
