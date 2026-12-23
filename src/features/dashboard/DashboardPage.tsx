@@ -8,6 +8,7 @@ import { consultaDoPainel } from '../../lib/erros'
 import {
   buscarCartoes,
   buscarCategorias,
+  buscarGastosDiarios,
   buscarGastosMensais,
   buscarQuantoDevo,
   buscarResumo,
@@ -22,13 +23,17 @@ import { CardConsulta } from './componentes/CardConsulta'
 import { GastosPorCartao } from './componentes/GastosPorCartao'
 import { GastosPorCategoria } from './componentes/GastosPorCategoria'
 import { GraficoMensal } from './componentes/GraficoMensal'
+import { JanelaDia } from './componentes/JanelaDia'
+import { JanelaFatura } from './componentes/JanelaFatura'
 import { Kpi } from './componentes/Kpi'
 import { Parcelamentos } from './componentes/Parcelamentos'
 import { QuantoDevo } from './componentes/QuantoDevo'
 import { SaldoPorTipo } from './componentes/SaldoPorTipo'
 import { TabelaLancamentos } from './componentes/TabelaLancamentos'
 import { ROTULO_TIPO_CONTA } from './rotulos'
-import type { FiltroGrafico } from './tipos'
+import { EditarLancamento } from '../lancamentos/componentes/EditarLancamento'
+import type { Lancamento as LancamentoCompleto } from '../lancamentos/tipos'
+import type { CartaoDoMes, FiltroGrafico } from './tipos'
 
 /** Quantos lançamentos o painel mostra (decisão 4 da nota 15). */
 const RECENTES = 10
@@ -53,6 +58,11 @@ function linhasDoKpi<T>(consulta: UseQueryResult<T | null>, linhas: (dados: T) =
 export function DashboardPage() {
   const [params, setParams] = useSearchParams()
   const [filtroGrafico, setFiltroGrafico] = useState<FiltroGrafico>('gastos')
+  /** Gráfico do mês dia a dia (clique numa barra), o dia aberto, a fatura aberta e o lançamento em edição */
+  const [diaADia, setDiaADia] = useState(false)
+  const [diaAberto, setDiaAberto] = useState<string | null>(null)
+  const [faturaAberta, setFaturaAberta] = useState<{ cartao: CartaoDoMes; numero: number | null } | null>(null)
+  const [editando, setEditando] = useState<LancamentoCompleto | null>(null)
 
   const mesAtual = mesDe(hojeISO())
   const meses = ultimosMeses(mesAtual, 12)
@@ -83,6 +93,7 @@ export function DashboardPage() {
   const saldos = useQuery(painel('saldos', deHoje, () => buscarSaldos(deHoje)))
   const resumo = useQuery(painel('resumo', doMes, () => buscarResumo(doMes)))
   const grafico = useQuery(painel(`gastos-mensais:${filtroGrafico}`, doMes, () => buscarGastosMensais(doMes, filtroGrafico)))
+  const diario = useQuery({ ...painel(`gastos-diarios:${filtroGrafico}`, doMes, () => buscarGastosDiarios(doMes, filtroGrafico)), enabled: pronto && diaADia })
   const cartoes = useQuery(painel('cartoes', doMes, () => buscarCartoes(doMes)))
   const quantoDevo = useQuery(painel('quanto-devo', deHoje, () => buscarQuantoDevo(deHoje)))
   const categorias = useQuery(painel('categorias', doMes, () => buscarCategorias(doMes)))
@@ -150,7 +161,7 @@ export function DashboardPage() {
           <Kpi
             icone="🧾"
             titulo={`Gastos ${rotulo}`}
-            valor={valorDoKpi(resumo, (r) => <Dinheiro centavos={r.gastos} sinal="saida" />, <Dinheiro centavos={0} />)}
+            valor={valorDoKpi(resumo, (r) => <Dinheiro centavos={r.gastos} className="neg" />, <Dinheiro centavos={0} />)}
             linhas={linhasDoKpi(
               resumo,
               (r) => [
@@ -195,21 +206,45 @@ export function DashboardPage() {
             consulta={grafico}
             vazio=""
             seVazio={
-              <GraficoMensal dados={null} mes={mes} bancoDe={bancoDe} filtro={filtroGrafico} aoMudarFiltro={setFiltroGrafico} aoEscolherMes={(m) => mudar('mes', m, mesAtual)} />
+              <GraficoMensal dados={null} mes={mes}
+                bancoDe={bancoDe}
+                filtro={filtroGrafico}
+                aoMudarFiltro={setFiltroGrafico}
+                aoEscolherMes={(m) => {
+                  mudar('mes', m, mesAtual)
+                  setDiaADia(true)
+                }}
+                diaADia={diaADia}
+                diario={diario.data}
+                aoVoltar={() => setDiaADia(false)}
+                aoAbrirDia={setDiaAberto}
+              />
             }
           >
             {(dados) => (
-              <GraficoMensal dados={dados} mes={mes} bancoDe={bancoDe} filtro={filtroGrafico} aoMudarFiltro={setFiltroGrafico} aoEscolherMes={(m) => mudar('mes', m, mesAtual)} />
+              <GraficoMensal dados={dados} mes={mes}
+                bancoDe={bancoDe}
+                filtro={filtroGrafico}
+                aoMudarFiltro={setFiltroGrafico}
+                aoEscolherMes={(m) => {
+                  mudar('mes', m, mesAtual)
+                  setDiaADia(true)
+                }}
+                diaADia={diaADia}
+                diario={diario.data}
+                aoVoltar={() => setDiaADia(false)}
+                aoAbrirDia={setDiaAberto}
+              />
             )}
           </CardConsulta>
           <CardConsulta titulo="Gastos por cartão" consulta={cartoes} vazio="Sem gastos no cartão neste mês.">
-            {(dados) => <GastosPorCartao cartoes={dados.cartoes} bancoDe={bancoDe} rotulo={rotuloFatura} />}
+            {(dados) => <GastosPorCartao cartoes={dados.cartoes} bancoDe={bancoDe} rotulo={rotuloFatura} aoAbrirFatura={(cartao, numero) => setFaturaAberta({ cartao, numero })} />}
           </CardConsulta>
         </section>
 
         <section className="grid-3">
           <CardConsulta titulo="Cartões" consulta={cartoes} vazio="Nenhum cartão com compras neste mês.">
-            {(dados) => <CardCartoes cartoes={dados.cartoes} bancoDe={bancoDe} rotulo={rotuloFatura.toLowerCase()} mes={mes} />}
+            {(dados) => <CardCartoes cartoes={dados.cartoes} bancoDe={bancoDe} rotulo={rotuloFatura.toLowerCase()} aoAbrirFatura={(cartao) => setFaturaAberta({ cartao, numero: null })} />}
           </CardConsulta>
           <CardConsulta titulo="Saldo por tipo" consulta={saldos} vazio="Nenhuma conta cadastrada.">
             {(dados) => <SaldoPorTipo saldos={dados} bancoDe={bancoDe} />}
@@ -228,6 +263,33 @@ export function DashboardPage() {
         <CardConsulta titulo="Lançamentos recentes" consulta={recentes} vazio="Nenhum lançamento neste mês.">
           {(pagina) => <TabelaLancamentos pagina={pagina} bancoDe={bancoDe} mes={mes} banco={filtroBanco} />}
         </CardConsulta>
+        {diaAberto && (
+          <JanelaDia
+            dia={diaAberto}
+            filtros={doMes}
+            filtro={filtroGrafico}
+            bancoDe={bancoDe}
+            aoFechar={() => setDiaAberto(null)}
+            aoAbrir={(l) => {
+              setDiaAberto(null)
+              setEditando(l)
+            }}
+          />
+        )}
+        {faturaAberta && (
+          <JanelaFatura
+            cartao={faturaAberta.cartao}
+            competencia={mes}
+            final={faturaAberta.numero}
+            bancoDe={bancoDe}
+            aoFechar={() => setFaturaAberta(null)}
+            aoAbrir={(l) => {
+              setFaturaAberta(null)
+              setEditando(l)
+            }}
+          />
+        )}
+        {editando && <EditarLancamento lancamento={editando} aoFechar={() => setEditando(null)} />}
       </main>
     </>
   )
