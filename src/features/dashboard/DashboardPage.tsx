@@ -214,6 +214,7 @@ export function DashboardPage() {
                   mudar('mes', m, mesAtual)
                   setDiaADia(true)
                 }}
+                meses={[...meses].reverse()}
                 diaADia={diaADia}
                 diario={diario.data}
                 aoVoltar={() => setDiaADia(false)}
@@ -230,6 +231,7 @@ export function DashboardPage() {
                   mudar('mes', m, mesAtual)
                   setDiaADia(true)
                 }}
+                meses={[...meses].reverse()}
                 diaADia={diaADia}
                 diario={diario.data}
                 aoVoltar={() => setDiaADia(false)}

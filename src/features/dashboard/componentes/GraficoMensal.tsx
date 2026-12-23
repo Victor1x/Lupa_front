@@ -14,6 +14,8 @@ type Props = {
   filtro: FiltroGrafico
   aoMudarFiltro: (f: FiltroGrafico) => void
   aoEscolherMes: (mes: string) => void
+  /** Meses do seletor do topo (do mais novo ao mais antigo) */
+  meses: string[]
   /** Dia a dia do mês escolhido (clique numa barra). `undefined` = carregando; `null` = nada no mês */
   diaADia: boolean
   diario?: GastosDiarios | null
@@ -30,7 +32,7 @@ const rotuloDia = (dia: string, mes: string) => (dia.startsWith(mes) ? String(Nu
  * Barras empilhadas por banco nos 12 meses até o mês escolhido. Clicar numa barra escolhe o mês
  * da página e mostra aquele mês dia a dia; clicar num dia abre o que saiu nele (igual ao Pindaíba).
  */
-export function GraficoMensal({ dados, mes, bancoDe, filtro, aoMudarFiltro, aoEscolherMes, diaADia, diario, aoVoltar, aoAbrirDia }: Props) {
+export function GraficoMensal({ dados, mes, bancoDe, filtro, aoMudarFiltro, aoEscolherMes, meses, diaADia, diario, aoVoltar, aoAbrirDia }: Props) {
   const { ocultarValores } = usePreferencias()
   const atual = FILTROS_GRAFICO[filtro]
   const bancos = dados?.bancos ?? []
@@ -45,7 +47,18 @@ export function GraficoMensal({ dados, mes, bancoDe, filtro, aoMudarFiltro, aoEs
     <div className="card">
       <div className="card-topo">
         <h2>{atual.entrada ? 'Receitas mensais' : 'Gastos mensais'}</h2>
-        <span className="tag">{diaADia ? `${rotuloMes(mes)} dia a dia` : 'Últimos 12 meses'}</span>
+        <select
+          value={diaADia ? mes : '12m'}
+          onChange={(e) => (e.target.value === '12m' ? aoVoltar() : aoEscolherMes(e.target.value))}
+          aria-label="Período do gráfico"
+        >
+          <option value="12m">Últimos 12 meses</option>
+          {meses.map((m) => (
+            <option key={m} value={m}>
+              {rotuloMes(m)} (dia a dia)
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="seg seg-filtros" role="group" aria-label="O que o gráfico soma">
