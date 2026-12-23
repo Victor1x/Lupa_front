@@ -192,12 +192,12 @@ export function Parcelamentos({ banco, bancoDe, pronto }: Props) {
                         </td>
                         <td className="num">
                           {c.restantes > 0 ? (
-                            <>
+                            <span className="falta-linha">
                               <b>
                                 <Dinheiro centavos={c.valor_restante} />
                               </b>
                               <small>{c.restantes}x</small>
-                            </>
+                            </span>
                           ) : (
                             '—'
                           )}

@@ -39,10 +39,32 @@ export type CategoriaDoMes = { slug: string | null; nome: string; cor: string; i
 
 export type Categorias = { mes: string; banco: string | null; total: number; categorias: CategoriaDoMes[] }
 
+/** Número do cartão com gasto no mês (do maior para o menor, já ordenado pelo back). */
+export type NumeroDoCartao = {
+  id: number
+  final: string
+  virtual: boolean
+  apelido: string | null
+  categoria: { slug: string; nome: string } | null
+  valor: number
+  percentual_da_fatura: number
+}
+
+/** Fatia do gráfico "Gastos por cartão": o cartão inteiro, um número, os outros ou as compras sem número. */
+export type FatiaDoCartao = {
+  tipo: 'cartao' | 'final' | 'outros' | 'sem_numero'
+  final: string | null
+  apelido: string | null
+  virtual: boolean
+  quantidade: number
+  valor: number
+}
+
 export type CartaoDoMes = {
   id: number
   nome: string
   banco: string
+  final_principal: string | null
   limite: number
   dia_fechamento: number
   dia_vencimento: number
@@ -53,7 +75,8 @@ export type CartaoDoMes = {
   sem_final: number
   sem_final_quantidade: number
   aviso: string | null
-  finais: { final: string; virtual: boolean; apelido: string | null; valor: number }[]
+  finais: NumeroDoCartao[]
+  fatias: FatiaDoCartao[]
 }
 
 export type Cartoes = { mes: string; banco: string | null; total_faturas: number; cartoes: CartaoDoMes[] }

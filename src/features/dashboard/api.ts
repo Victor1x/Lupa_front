@@ -29,6 +29,10 @@ export const buscarCategorias = ({ banco, mes }: FiltrosPainel) => dados<Categor
 
 export const buscarCartoes = ({ banco, mes }: FiltrosPainel) => dados<Cartoes>(`/v1/painel/cartoes${query({ banco, mes })}`)
 
+/** Apelido e/ou categoria de um número do cartão; devolve quantos gastos mudaram de categoria. */
+export const personalizarNumero = async (cartao: number, numero: number, corpo: { apelido?: string | null; categoria?: string | null }) =>
+  (await requisicao<{ meta: { recategorizados: number } }>(`/v1/cartoes/${cartao}/finais/${numero}`, { method: 'PATCH', body: corpo })).meta.recategorizados
+
 /** "Quanto devo" é sempre de hoje: não depende do mês. */
 export const buscarQuantoDevo = ({ banco }: FiltrosPainel) => dados<QuantoDevo>(`/v1/painel/quanto-devo${query({ banco })}`)
 

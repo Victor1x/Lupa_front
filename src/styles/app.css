@@ -622,3 +622,15 @@ button.item-historico:hover { background: var(--hover); }
 .situacao-parcela.futura { color: var(--primario); border-color: currentColor; }
 .situacao-parcela.prevista, .situacao-parcela.sem_dado { border-style: dashed; color: var(--texto-2); }
 .nota-historico { font-size: 12px; color: var(--texto-2); margin: 0; }
+
+/* Painel: números do cartão (igual ao Pindaíba); `.finais` é da tela de cartões */
+.finais-painel { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.finais-painel li { display: flex; flex-direction: column; gap: 4px; }
+.finais-painel small { display: inline; margin-left: 4px; color: var(--texto-2); }
+.cartao-linha .link { display: flex; flex-direction: column; align-items: flex-start; text-align: left; color: var(--texto); text-decoration: none; }
+.cartao-linha .link:hover b { text-decoration: underline; }
+.janela-numero form { display: flex; flex-direction: column; gap: 12px; }
+.janela-numero label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+/* Parcelamentos: "falta" e "Nx" na mesma linha */
+.falta-linha { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.falta-linha small { display: inline; margin: 0; }
