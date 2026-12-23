@@ -209,7 +209,7 @@ export function DashboardPage() {
 
         <section className="grid-3">
           <CardConsulta titulo="Cartões" consulta={cartoes} vazio="Nenhum cartão com compras neste mês.">
-            {(dados) => <CardCartoes cartoes={dados.cartoes} bancoDe={bancoDe} rotulo={rotuloFatura.toLowerCase()} />}
+            {(dados) => <CardCartoes cartoes={dados.cartoes} bancoDe={bancoDe} rotulo={rotuloFatura.toLowerCase()} mes={mes} />}
           </CardConsulta>
           <CardConsulta titulo="Saldo por tipo" consulta={saldos} vazio="Nenhuma conta cadastrada.">
             {(dados) => <SaldoPorTipo saldos={dados} bancoDe={bancoDe} />}
