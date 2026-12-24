@@ -19,6 +19,8 @@ type Props = {
   /** Dia a dia do mês escolhido (clique numa barra). `undefined` = carregando; `null` = nada no mês */
   diaADia: boolean
   diario?: GastosDiarios | null
+  /** A rota do dia a dia falhou (rede, 500, rota inexistente): mostra o aviso em vez de "Carregando…" */
+  erroDiario?: boolean
   aoVoltar: () => void
   aoAbrirDia: (dia: string) => void
 }
@@ -32,7 +34,7 @@ const rotuloDia = (dia: string, mes: string) => (dia.startsWith(mes) ? String(Nu
  * Barras empilhadas por banco nos 12 meses até o mês escolhido. Clicar numa barra escolhe o mês
  * da página e mostra aquele mês dia a dia; clicar num dia abre o que saiu nele (igual ao Pindaíba).
  */
-export function GraficoMensal({ dados, mes, bancoDe, filtro, aoMudarFiltro, aoEscolherMes, meses, diaADia, diario, aoVoltar, aoAbrirDia }: Props) {
+export function GraficoMensal({ dados, mes, bancoDe, filtro, aoMudarFiltro, aoEscolherMes, meses, diaADia, diario, erroDiario = false, aoVoltar, aoAbrirDia }: Props) {
   const { ocultarValores } = usePreferencias()
   const atual = FILTROS_GRAFICO[filtro]
   const bancos = dados?.bancos ?? []
@@ -88,7 +90,9 @@ export function GraficoMensal({ dados, mes, bancoDe, filtro, aoMudarFiltro, aoEs
         </p>
       ) : null}
 
-      {diaADia && diario === undefined ? (
+      {diaADia && erroDiario ? (
+        <p className="aviso">Não foi possível carregar {rotuloMes(mes)} dia a dia. Tente de novo em instantes.</p>
+      ) : diaADia && diario === undefined ? (
         <p className="vazio">Carregando…</p>
       ) : diaADia && diario === null ? (
         <p className="vazio">Nada em {atual.rotulo.toLowerCase()} em {rotuloMes(mes)}.</p>
