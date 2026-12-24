@@ -205,6 +205,7 @@ export function DashboardPage() {
                 meses={[...meses].reverse()}
                 diaADia={diaADia}
                 diario={diario.data}
+                erroDiario={diario.isError}
                 aoVoltar={() => setDiaADia(false)}
                 aoAbrirDia={setDiaAberto}
               />
@@ -222,6 +223,7 @@ export function DashboardPage() {
                 meses={[...meses].reverse()}
                 diaADia={diaADia}
                 diario={diario.data}
+                erroDiario={diario.isError}
                 aoVoltar={() => setDiaADia(false)}
                 aoAbrirDia={setDiaAberto}
               />
