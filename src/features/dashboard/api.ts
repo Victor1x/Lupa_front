@@ -1,6 +1,6 @@
 import { requisicao } from '../../lib/api'
 import type { Paginado } from '../../lib/paginacao'
-import type { Banco, Cartoes, Categorias, FiltroGrafico, GastosMensais, Lancamento, Parcelamentos, QuantoDevo, Resumo, Saldos } from './tipos'
+import type { Banco, Cartoes, Categorias, FaturaDoCartao, FiltroGrafico, GastosDiarios, GastosDoDia, GastosMensais, Lancamento, Parcelamentos, QuantoDevo, Resumo, Saldos } from './tipos'
 
 /** Filtros do painel: banco (slug) e mês (AAAA-MM). Vazio = sem filtro. */
 export type FiltrosPainel = { banco?: string; mes?: string }
@@ -24,6 +24,15 @@ export const buscarResumo = ({ banco, mes }: FiltrosPainel) => dados<Resumo>(`/v
 
 export const buscarGastosMensais = ({ banco, mes }: FiltrosPainel, filtro: FiltroGrafico) =>
   dados<GastosMensais>(`/v1/painel/gastos-mensais${query({ banco, mes, filtro })}`)
+
+export const buscarGastosDiarios = ({ banco, mes }: FiltrosPainel, filtro: FiltroGrafico) =>
+  dados<GastosDiarios>(`/v1/painel/gastos-diarios${query({ banco, mes, filtro })}`)
+
+export const buscarGastosDoDia = ({ banco, mes }: FiltrosPainel, filtro: FiltroGrafico, dia: string) =>
+  dados<GastosDoDia>(`/v1/painel/gastos-do-dia${query({ banco, mes, filtro, dia })}`)
+
+export const buscarFatura = (cartao: number, competencia: string, final: number | null) =>
+  dados<FaturaDoCartao>(`/v1/cartoes/${cartao}/fatura${query({ competencia, final: final ?? undefined })}`)
 
 export const buscarCategorias = ({ banco, mes }: FiltrosPainel) => dados<Categorias>(`/v1/painel/categorias${query({ banco, mes })}`)
 

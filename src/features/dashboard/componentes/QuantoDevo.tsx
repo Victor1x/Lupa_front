@@ -5,7 +5,7 @@ import type { Banco, QuantoDevo as Dados } from '../tipos'
 
 type Props = { dados: Dados; bancoDe: (slug: string) => Banco | undefined }
 
-/** Faturas em aberto (calculadas ou do banco), parcelas futuras e empréstimos: tudo pronto do back. */
+/** Faturas em aberto (calculadas ou do banco) e empréstimos, sem as compras de cada fatura: tudo pronto do back. */
 export function QuantoDevo({ dados, bancoDe }: Props) {
   const nome = (slug: string) => bancoDe(slug)?.nome ?? slug
 
@@ -18,6 +18,7 @@ export function QuantoDevo({ dados, bancoDe }: Props) {
 
       {dados.aviso && <p className="aviso info">{dados.aviso}</p>}
 
+      <div className="rolagem" tabIndex={0} aria-label="Faturas e empréstimos (role para ver mais)">
       {dados.cartoes.map((c) => (
         <div key={c.id}>
           {c.faturas.map((f) => (
@@ -39,17 +40,6 @@ export function QuantoDevo({ dados, bancoDe }: Props) {
               <Dinheiro centavos={f.restante} sinal="saida" />
             </div>
           ))}
-          {c.parcelamentos.map((p) => (
-            <div key={`${c.id}-${p.descricao}`} className="divida">
-              <div>
-                <b>{p.descricao}</b>
-                <small>
-                  {c.nome} · {p.parcelas_restantes}x de <Dinheiro centavos={p.valor_parcela} /> (de {p.parcelas})
-                </small>
-              </div>
-              <Dinheiro centavos={p.restante} sinal="saida" />
-            </div>
-          ))}
         </div>
       ))}
 
@@ -67,6 +57,8 @@ export function QuantoDevo({ dados, bancoDe }: Props) {
           <Dinheiro centavos={d.restante} sinal="saida" />
         </div>
       ))}
+
+      </div>
 
       {dados.pagamentos_sem_fatura !== 0 && (
         <small className="contador">

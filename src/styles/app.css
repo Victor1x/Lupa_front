@@ -634,3 +634,8 @@ button.item-historico:hover { background: var(--hover); }
 /* Parcelamentos: "falta" e "Nx" na mesma linha */
 .falta-linha { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .falta-linha small { display: inline; margin: 0; }
+/* Gastos por cartão: legenda clicável (abre a fatura) */
+.legenda-item { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 2px 4px; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 6px; }
+.legenda-item:hover, .legenda-item:focus-visible { background: var(--hover); outline: none; }
+.legenda-item b { margin-left: auto; }
+.cartao-linha button.link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
