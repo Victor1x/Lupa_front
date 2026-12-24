@@ -116,18 +116,6 @@ export function DashboardPage() {
     <>
       <nav className="abas">
         <AbasBancos bancos={abas} ativo={banco} aoEscolher={(b) => mudar('banco', b, 'todos')} />
-        <div className="barra-mes">
-          <label>
-            Mês
-            <select value={mes} onChange={(e) => mudar('mes', e.target.value, mesAtual)}>
-              {[...meses].reverse().map((m) => (
-                <option key={m} value={m}>
-                  {rotuloMes(m)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
       </nav>
 
       <main className="conteudo">
